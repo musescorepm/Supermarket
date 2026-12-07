@@ -1,0 +1,301 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Random;
+
+public class SupermarketGame extends JPanel implements ActionListener, KeyListener {
+
+    // Screen & Game Settings
+    private static final int WIDTH = 800;
+    private static final int HEIGHT = 600;
+    private Timer timer;
+    private Random random = new Random();
+
+    // Player State
+    private Rectangle player = new Rectangle(380, 300, 32, 32);
+    private int playerSpeed = 5;
+    private boolean up, down, left, right;
+    private boolean carryingBox = false;
+    private int money = 50;
+
+    // Store Stations
+    private Rectangle supplyCrate = new Rectangle(40, 480, 60, 60);
+    private Rectangle checkoutCounter = new Rectangle(620, 450, 120, 40);
+    private List<Shelf> shelves = new ArrayList<>();
+
+    // Customers
+    private List<Customer> customers = new ArrayList<>();
+    private int spawnTimer = 0;
+
+    public SupermarketGame() {
+        setPreferredSize(new Dimension(WIDTH, HEIGHT));
+        setBackground(new Color(235, 235, 240));
+        setFocusable(true);
+        addKeyListener(this);
+
+        // Initialize Store Shelves
+        shelves.add(new Shelf(180, 120, "Produce", new Color(76, 175, 80)));
+        shelves.add(new Shelf(380, 120, "Bakery", new Color(255, 152, 0)));
+        shelves.add(new Shelf(580, 120, "Dairy", new Color(33, 150, 243)));
+
+        // Start 60 FPS Game Loop
+        timer = new Timer(16, this);
+        timer.start();
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        updatePlayer();
+        updateCustomers();
+        repaint();
+    }
+
+    private void updatePlayer() {
+        int nextX = player.x;
+        int nextY = player.y;
+
+        if (up) nextY -= playerSpeed;
+        if (down) nextY += playerSpeed;
+        if (left) nextX -= playerSpeed;
+        if (right) nextX += playerSpeed;
+
+        // Keep player within screen bounds
+        nextX = Math.max(10, Math.min(WIDTH - player.width - 10, nextX));
+        nextY = Math.max(50, Math.min(HEIGHT - player.height - 10, nextY));
+
+        player.setLocation(nextX, nextY);
+    }
+
+    private void handleInteraction() {
+        Rectangle interactionZone = new Rectangle(player.x - 15, player.y - 15, player.width + 30, player.height + 30);
+
+        // 1. Pick up restock box from Supply Crate
+        if (interactionZone.intersects(supplyCrate) && !carryingBox && money >= 10) {
+            carryingBox = true;
+            money -= 10; // Cost of wholesale goods
+            return;
+        }
+
+        // 2. Restock a Shelf
+        if (carryingBox) {
+            for (Shelf shelf : shelves) {
+                if (interactionZone.intersects(shelf.bounds) && shelf.stock < shelf.maxStock) {
+                    shelf.stock = shelf.maxStock;
+                    carryingBox = false;
+                    return;
+                }
+            }
+        }
+
+        // 3. Ring up customer at Checkout Counter
+        if (interactionZone.intersects(checkoutCounter)) {
+            for (Customer c : customers) {
+                if (c.state == CustomerState.WAITING_TO_PAY && c.bounds.intersects(new Rectangle(checkoutCounter.x, checkoutCounter.y - 50, checkoutCounter.width, 100))) {
+                    money += 25; // Sell item for $25 ($15 profit)
+                    c.state = CustomerState.LEAVING;
+                    return;
+                }
+            }
+        }
+    }
+
+    private void updateCustomers() {
+        spawnTimer++;
+        if (spawnTimer > 180 && customers.size() < 5) { // Spawn customer every ~3 seconds
+            spawnTimer = 0;
+            Shelf target = shelves.get(random.nextInt(shelves.size()));
+            customers.add(new Customer(380, 560, target));
+        }
+
+        Iterator<Customer> it = customers.iterator();
+        while (it.hasNext()) {
+            Customer c = it.next();
+            c.update(checkoutCounter);
+            if (c.hasLeft) {
+                it.remove();
+            }
+        }
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        // Draw Floor Grid
+        g2.setColor(new Color(220, 220, 225));
+        for (int x = 0; x < WIDTH; x += 40) g2.drawLine(x, 0, x, HEIGHT);
+        for (int y = 0; y < HEIGHT; y += 40) g2.drawLine(0, y, WIDTH, y);
+
+        // Draw Top HUD Bar
+        g2.setColor(new Color(40, 44, 52));
+        g2.fillRect(0, 0, WIDTH, 45);
+        g2.setColor(Color.WHITE);
+        g2.setFont(new Font("SansSerif", Font.BOLD, 16));
+        g2.drawString("Cash: $" + money, 20, 28);
+        g2.drawString("Controls: WASD/Arrows to Move | SPACE to Interact", 360, 28);
+
+        // Draw Supply Crate
+        g2.setColor(new Color(139, 90, 43));
+        g2.fillRect(supplyCrate.x, supplyCrate.y, supplyCrate.width, supplyCrate.height);
+        g2.setColor(Color.WHITE);
+        g2.setFont(new Font("SansSerif", Font.BOLD, 11));
+        g2.drawString("SUPPLY", supplyCrate.x + 8, supplyCrate.y + 28);
+        g2.drawString("($10)", supplyCrate.x + 15, supplyCrate.y + 42);
+
+        // Draw Checkout Counter
+        g2.setColor(new Color(70, 75, 85));
+        g2.fillRect(checkoutCounter.x, checkoutCounter.y, checkoutCounter.width, checkoutCounter.height);
+        g2.setColor(Color.WHITE);
+        g2.drawString("CHECKOUT", checkoutCounter.x + 28, checkoutCounter.y + 25);
+
+        // Draw Shelves
+        for (Shelf s : shelves) {
+            s.draw(g2);
+        }
+
+        // Draw Customers
+        for (Customer c : customers) {
+            c.draw(g2);
+        }
+
+        // Draw Player
+        g2.setColor(new Color(30, 100, 220));
+        g2.fillRoundRect(player.x, player.y, player.width, player.height, 8, 8);
+        if (carryingBox) {
+            g2.setColor(new Color(180, 120, 60));
+            g2.fillRect(player.x + 6, player.y - 10, 20, 14);
+        }
+    }
+
+    // KeyListener Methods
+    @Override
+    public void keyPressed(KeyEvent e) {
+        int code = e.getKeyCode();
+        if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) up = true;
+        if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) down = true;
+        if (code == KeyEvent.VK_A || code == KeyEvent.VK_LEFT) left = true;
+        if (code == KeyEvent.VK_D || code == KeyEvent.VK_RIGHT) right = true;
+        if (code == KeyEvent.VK_SPACE) handleInteraction();
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        int code = e.getKeyCode();
+        if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) up = false;
+        if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) down = false;
+        if (code == KeyEvent.VK_A || code == KeyEvent.VK_LEFT) left = false;
+        if (code == KeyEvent.VK_D || code == KeyEvent.VK_RIGHT) right = false;
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {}
+
+    // --- Inner Helper Classes ---
+
+    static class Shelf {
+        Rectangle bounds;
+        String name;
+        Color color;
+        int stock = 3;
+        int maxStock = 5;
+
+        Shelf(int x, int y, String name, Color color) {
+            this.bounds = new Rectangle(x, y, 90, 45);
+            this.name = name;
+            this.color = color;
+        }
+
+        void draw(Graphics2D g2) {
+            g2.setColor(Color.DARK_GRAY);
+            g2.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+            g2.setColor(Color.WHITE);
+            g2.drawString(name + " (" + stock + "/" + maxStock + ")", bounds.x + 8, bounds.y + 18);
+
+            // Draw Stock Indicators
+            for (int i = 0; i < stock; i++) {
+                g2.setColor(color);
+                g2.fillRect(bounds.x + 8 + (i * 16), bounds.y + 25, 12, 14);
+            }
+        }
+    }
+
+    enum CustomerState { GOING_TO_SHELF, WAITING_TO_PAY, LEAVING }
+
+    static class Customer {
+        Rectangle bounds;
+        Shelf targetShelf;
+        CustomerState state = CustomerState.GOING_TO_SHELF;
+        boolean hasLeft = false;
+        int speed = 2;
+
+        Customer(int x, int y, Shelf targetShelf) {
+            this.bounds = new Rectangle(x, y, 28, 28);
+            this.targetShelf = targetShelf;
+        }
+
+        void update(Rectangle checkout) {
+            int targetX = bounds.x;
+            int targetY = bounds.y;
+
+            if (state == CustomerState.GOING_TO_SHELF) {
+                targetX = targetShelf.bounds.x + 30;
+                targetY = targetShelf.bounds.y + 55;
+                if (moveTowards(targetX, targetY)) {
+                    if (targetShelf.stock > 0) {
+                        targetShelf.stock--;
+                        state = CustomerState.WAITING_TO_PAY;
+                    }
+                }
+            } else if (state == CustomerState.WAITING_TO_PAY) {
+                targetX = checkout.x + 45;
+                targetY = checkout.y - 35;
+                moveTowards(targetX, targetY);
+            } else if (state == CustomerState.LEAVING) {
+                targetX = 380;
+                targetY = 620;
+                if (moveTowards(targetX, targetY)) {
+                    hasLeft = true;
+                }
+            }
+        }
+
+        private boolean moveTowards(int tx, int ty) {
+            int dx = tx - bounds.x;
+            int dy = ty - bounds.y;
+            double dist = Math.hypot(dx, dy);
+
+            if (dist <= speed) {
+                bounds.setLocation(tx, ty);
+                return true;
+            }
+            bounds.x += (int) Math.round((dx / dist) * speed);
+            bounds.y += (int) Math.round((dy / dist) * speed);
+            return false;
+        }
+
+        void draw(Graphics2D g2) {
+            g2.setColor(state == CustomerState.WAITING_TO_PAY ? new Color(230, 80, 80) : new Color(255, 165, 0));
+            g2.fillOval(bounds.x, bounds.y, bounds.width, bounds.height);
+            if (state == CustomerState.WAITING_TO_PAY) {
+                g2.setColor(Color.BLACK);
+                g2.drawString("$", bounds.x + 10, bounds.y - 4);
+            }
+        }
+    }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("2D Supermarket Manager");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setResizable(false);
+            frame.add(new SupermarketGame());
+            frame.pack();
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+        });
+    }
+}
