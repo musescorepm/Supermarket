@@ -1,0 +1,105 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class shop {
+    public static void main(String[] args) {
+        new Play();
+
+    }
+
+}
+
+class Play {
+    private double money = -50000;
+    private double rating = 3;
+    private String Colour = "\u001B[32m";
+    public ArrayList<String> fileIO = new ArrayList<>();
+    private int day = 0;
+
+    public static final String RESET = "\u001B[0m";
+    public static final String RED = "\u001B[31m";
+    public static final String GREEN = "\u001B[32m";
+    public static final String YELLOW = "\u001B[33m";
+    public static final String BLUE = "\u001B[34m";
+    public static final String PURPLE = "\u001B[35m";
+    public static final String CYAN = "\u001B[36m";
+    public static final String LIGHT_GRAY   = "\u001B[90m";
+    public static final String LIGHT_RED    = "\u001B[91m";
+    public static final String LIGHT_GREEN  = "\u001B[92m";
+    public static final String LIGHT_YELLOW = "\u001B[93m";
+    public static final String LIGHT_BLUE   = "\u001B[94m";
+    public static final String LIGHT_PURPLE = "\u001B[95m";
+
+    
+
+    public Play() {
+        Scanner console = new Scanner(System.in);
+
+        System.out.println("\n \n \n \n \n You have a supermarket with 50 000 in debt");
+        System.out.println("<Press Enter to Proceed>");
+        console.nextLine();
+
+        System.out.println("\n Your job is to make your business prosperous");
+        System.out.println("<Press Enter to Proceed>");
+
+        console.nextLine();
+
+        System.out.println("\n Customers will arrive to your store in 1 day.");
+        System.out.println("<Press Enter to Proceed>");
+
+        console.nextLine();
+
+        System.out.println("Name of your Supermarket?");
+        String name = console.nextLine();
+
+        System.out.println("Welcome to " + name);
+
+        System.out.println(GREEN + "\n \n Money amount: " + money +  RESET + String.format("%20s", "") + YELLOW + "rating amount: " + rating + RESET);
+        System.out.println(CYAN + "\n Type the thing you want to do:" + RESET);
+
+        if (fileIO == null) {
+            Colour = "\u001B[31m";
+        }else {
+            Colour = "\u001B[32m";
+        }
+
+        System.out.println(Colour + " - ANNOUNCEMENTS" + YELLOW + "\n - INFORMATION" + PURPLE + "\n - HIRING" + LIGHT_BLUE + "\n - SUPERMARKET" + RESET);
+
+        String choice = console.nextLine();
+
+        if (choice.equalsIgnoreCase("announcements")) {
+            announcements();
+        }else if (choice.equalsIgnoreCase("information")) {
+            // GET INFO FROM GEORGE
+        }else if (choice.equalsIgnoreCase("hiring")) {
+            // HIRING
+        }else if(choice.equalsIgnoreCase("supermarket")) {
+            // AIDEN
+        }else {
+
+        }
+    }
+
+    private double taxes(double a) {
+        if (money < 0) {
+            return (a * -1) - (a * -1) * 0.1;
+        }
+        return a - a * 0.1;
+    }
+
+    private void announcements() {
+        System.out.println(LIGHT_YELLOW + "List of Messages:" + RESET);
+
+        if (fileIO == null) {
+            System.out.println(LIGHT_RED + "-- No Messages --");
+        }else {
+            for (int i = 0; i < fileIO.size(); i++) {
+                System.out.println(LIGHT_GREEN + fileIO.get(i) + RESET);
+            }
+        }
+    }
+
+    private void nextDay() {
+           
+    }
+}
