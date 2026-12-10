@@ -1,15 +1,37 @@
 public class Supermarket2 {
+
+
     private String name;
     private double deposit;
     private double rating;
     private int cleanliness;
 
-    private double sellPrice;
     private double buyPrice;
-    private int stock;
-    private int timesBought;
     private boolean isPopular;
-    private double marketPrice;
+    public Shelf[] shelves;
+
+
+    public static final double cucumber_marketPrice = 1.99;
+    public static final double carrot_marketPrice = 1.50;
+    public static final double tomato_marketPrice = 2.99;
+    public static final double potato_marketPrice = 1.99;
+    public static final double cabbage_marketPrice = 3.50;
+    public static final double pumpkin_marketPrice = 7.99;
+    public static final double wheat_marketPrice = 0.99;
+    public static final double beetRoot_marketPrice = 2.50;
+    public static final double sugarCane_marketPrice = 2.99;
+    public static final double apple_marketPrice = 4.50;
+    public static final double watermelon_marketPrice = 9.99;
+    public static final double orange_marketPrice = 4.99;
+    public static final double strawberry_marketPrice = 4.99;
+    public static final double blueberry_marketPrice = 5.99;
+
+
+    private static double[] sellPrice = new double[14];
+    private static int[] timesBought = new int[14];
+    private static int[] backroomStock = new int[14];
+
+
 
 
     public Supermarket2(String name, double deposit, double rating, int cleanliness) {
@@ -17,23 +39,49 @@ public class Supermarket2 {
         this.deposit = deposit;
         this.rating = rating;
         this.cleanliness = cleanliness;
+
+
+        shelves = new Shelf[3];
+        for (int i = 0; i < shelves.length; i++) {
+            shelves[i] = new Shelf();
+            // As soon as the game starts, the player starts with 3 shelves
+        }
     }
 
-    public void setPrice(double p) {                  // Set the price for items
+
+    public static double getMarketPrice(String item) {
+        switch (item) {
+            case ("cucumber"): return cucumber_marketPrice;
+            case ("carrot"): return carrot_marketPrice;
+            case ("tomato"): return tomato_marketPrice;
+            case ("potato"): return potato_marketPrice;
+            case ("cabbage"): return cabbage_marketPrice;
+            case ("pumpkin"): return pumpkin_marketPrice;
+            case ("wheat"): return wheat_marketPrice;
+            case ("beet root"): return beetRoot_marketPrice;
+            case ("sugar cane"): return sugarCane_marketPrice;
+            case ("apple"): return apple_marketPrice;
+            case ("watermelon"): return watermelon_marketPrice;
+            case ("orange"): return orange_marketPrice;
+            case ("strawberry"): return strawberry_marketPrice;
+            case ("blueberry"): return blueberry_marketPrice;
+        }
+        return 0;
+    } // Get the market price of an item
+
+
+    public void setSellPrice(int ID, double p) {                  // Set the price for items
         if (p > 0.0) {
-            sellPrice = p;
+            sellPrice[ID] = p;
         } else {
             System.out.println("Price can't be negative or free");
         }
+    }  // Set the sell price for the customer to buy
+    public boolean isPopular(int ID) {         // Checks if an item is popular
+        return timesBought[ID] >= 30;
     }
-    public boolean isPopular() {
-        return timesBought >= 30;
-    }
-    public int getStock() {
-        return stock;
-    }
-    public double getSellPrice() {
-        return sellPrice;
+    public static double getSellPrice(int ID) {     // Get the sell price of an item
+        return sellPrice[ID];
     }
     public double getDeposit() {
         return deposit;
@@ -43,31 +91,62 @@ public class Supermarket2 {
             rating = r;
         }
 
+
     }
-    public double sell(int quantity) {                 // When customer purchases items, this gets called
-        if (quantity <= stock) {
-            stock -= quantity;
-            timesBought += quantity;
-        } else {
-            timesBought = stock;
-            stock = 0;
+    public double sell(int ID, int quantity) {               // First it checks which shelf is the object you are trying to sell on, then that item's stock gets reduced by the quantity, finally it returns the money.
+        Shelf s = null;
+        for (int i = 0; i < shelves.length; i++) {
+            if (shelves[i].getItemID() == ID) {
+                s = shelves[i];
+                break;
+            }
         }
-        return quantity * sellPrice;
+        int sold = Math.min(s.getStock(),quantity);
+        s.setStock(s.getStock() - quantity);
+        timesBought[ID] += quantity;
+        return sold * sellPrice[ID];
+
+
     }
-    public void purchaseItems(int amount) {                // Buy stuff from farm
+    public void purchaseItems(int ID, int amount) {                // Buy stuff from farm
         if (deposit <= amount * buyPrice) {
-            stock += amount;
+            backroomStock[ID] += amount;
         } else {
             System.out.println("You don't have enough money");
         }
-
     }
-    public double demand() {
-        double ratio = sellPrice / marketPrice;
 
-        if (ratio <= 1) {
-            return 10.0;
+
+    public void reduceCustomer() {                            // If a popular item has no stocks, customers reduce
+        for (int id = 0; id < Shelf.NUM_ITEMS; id++) {
+            if (isPopular(id) && shelves[id].getStock() == 0 ) {
+                // reduce customer
+            }
         }
-        return 10.0 - (ratio * 4);
     }
+
+    public void addShelf() {
+        if (shelves.length >= Shelf.MAX_STOCK) {
+            System.out.println("Shelves is full");
+
+            double price = Shelf.getShelfPrice();
+            if (deposit <= price) {
+                System.out.println("You don't have enough money");
+            }
+
+            Shelf[] newShelf = new Shelf[shelves.length + 1];
+            for (int i = 0; i < shelves.length; i++) {
+                newShelf[i] = shelves[i];
+            }
+            newShelf[newShelf.length - 1] = new Shelf();
+            shelves = newShelf;
+
+        }
+    }
+
+
+
+
+
+
 }
