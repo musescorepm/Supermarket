@@ -1,9 +1,30 @@
 public class Item implements Cloneable {
     public enum Type {
-        NONE,
-        CUCUMBER,
-        CARROT,
-        // TODO: Add more
+        NONE(0.0),
+        CUCUMBER(1.99),
+        CARROT(1.50),
+        TOMATO(2.99),
+        POTATO(1.99),
+        CABBAGE(3.50),
+        PUMPKIN(7.99),
+        WHEAT(0.99),
+        BEET_ROOT(2.50),
+        SUGAR_CANE(2.99),
+        APPLE(4.50),
+        WATERMELON(9.99),
+        ORANGE(4.99),
+        STRAWBERRY(4.99),
+        BLUEBERRY(5.99);
+
+        private final double marketPrice;
+
+        Type(double marketPrice) {
+            this.marketPrice = marketPrice;
+        }
+
+        public double getMarketPrice() {
+            return marketPrice;
+        }
     }
 
     private Type type;

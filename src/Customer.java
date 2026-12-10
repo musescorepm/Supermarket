@@ -16,7 +16,7 @@ public class Customer {
 
     private Type type;
     private String name;
-    private double budget;  // How much money they plan to spent
+    private double budget;  // How much money they plan to spend
 
     private ArrayList<Item> bought;
     private double budgetLeft;
