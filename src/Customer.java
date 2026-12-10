@@ -36,6 +36,10 @@ public class Customer {
         // This effects the rating
     }
 
+    public void pay() {
+
+    }
+
     public void exitSupermarket() {
         System.out.println(name + " left src.Supermarket");
     }

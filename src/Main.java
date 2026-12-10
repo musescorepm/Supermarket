@@ -14,6 +14,8 @@ public class Main {
 
     private Supermarket supermarket = new Supermarket();
     private final Hiring hiring = new Hiring();
+    private Journal journal = new Journal(1024);
+    private final Information information = new Information(journal);
     private ArrayList<String> messages = new ArrayList<>();
 
     private void introduction() {
@@ -57,7 +59,7 @@ public class Main {
         dayThread.start();
     }
 
-    private void loop() {
+    private void mainMenu() {
         while (true) {
             Log.clear();
 
@@ -85,6 +87,7 @@ public class Main {
                     announcements();
                     break;
                 case 2:
+                    information.openMenu();
                     break;
                 case 3:
                     hiring.openMenu();
@@ -92,7 +95,7 @@ public class Main {
                 case 4:
                     
                     break;
-                case 5:
+                case 0:
                     System.exit(0);
                     break;
                 case 6:
@@ -110,8 +113,7 @@ public class Main {
     private Main() {
         introduction();
         promptName();
-        customerDelay(); // Starts the random customer arrival timer once in the background
-        loop();
+        mainMenu();
     }
 
     private void announcements() {
