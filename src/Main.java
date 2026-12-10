@@ -1,8 +1,6 @@
 import java.util.ArrayList;
 import tool.Console;
 import tool.Log;
-import java.util.Random;
-import java.util.Scanner;
 
 public class Main {
     private static int INIT_MONEY = -50000;
@@ -10,7 +8,6 @@ public class Main {
     private String name;
     private double money = INIT_MONEY;
     private int day = 0;
-    private int customers = 0;
 
     private Supermarket supermarket = new Supermarket();
     private final Hiring hiring = new Hiring();
@@ -37,18 +34,16 @@ public class Main {
         name = Console.readName();
     }
 
-    private void customerDelay() {
+    private void startDayTimer() {
         Thread dayThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Random rand = new Random();
-
-                int randomDelay = rand.nextInt(10000) + 5000; // Random delay between 5 and 15 seconds
                 while (true) {
                     try {
                         // 6-minute timer in the background
-                        Thread.sleep(randomDelay);
-                        customers++;
+                        Thread.sleep(360000);
+                        day++;
+                        messages.add("Day " + day + " has passed!");
                     } catch (InterruptedException e) {
                         break;
                     }
@@ -75,8 +70,8 @@ public class Main {
             Log.println("2. Information");
             Log.println("3. Hiring");
             Log.println("4. Supermarket");
-            Log.println("5. Exit");
-            Log.println("6. Next Day");
+            Log.println("5. Next Day");
+            Log.println("0. Exit");
             Log.println();
 
             Log.print("Enter your action: ");
@@ -95,12 +90,12 @@ public class Main {
                 case 4:
                     Supermarketthing();
                     break;
-                case 0:
-                    System.exit(0);
-                    break;
-                case 6:
+                case 5:
                     day++;
                     Log.println("Day " + day + " has started.");
+                    break;
+                case 0:
+                    System.exit(0);
                     break;
                 default:
                     Log.println("Invalid choice");
@@ -113,6 +108,7 @@ public class Main {
     private Main() {
         introduction();
         promptName();
+        startDayTimer(); // Starts the 6-minute clock once in the background
         mainMenu();
     }
 
@@ -139,8 +135,6 @@ public class Main {
         Log.println("5. Back");
         Log.print("Enter your action: ");
         int choice1 = Console.readChoice();
-
-        Scanner scanner = new Scanner(System.in);
 
         switch (choice1) {
             case 1:

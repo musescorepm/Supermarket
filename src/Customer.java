@@ -1,22 +1,39 @@
+import tool.Rand;
+
 import java.util.ArrayList;
+import java.util.Optional;
 
 public class Customer {
+    // TODO: Only general customers for now!
+    public enum Type {
+        GENERAL,
+        VIP,
+        THIEF,
+        CHILDREN,
+        RICH,
+        ALIEN
+    }
+
+    private Type type;
     private String name;
     private double budget;  // How much money they plan to spent
-    private ArrayList<Item> plan;
+
+    private ArrayList<Item> bought;
+    private double budgetLeft;
     private double satisfaction;  // 0-100
 
-    public Customer(String name, double budget) {
+    public Customer(Type type, String name, double budget) {
+        this.type = type;
         this.name = name;
         this.budget = budget;
-        this.plan = new ArrayList<>();
+
+        this.bought = new ArrayList<>();
+        this.budgetLeft = budget;
         this.satisfaction = 100.;
     }
 
-    public Customer(String name, double budget, ArrayList<Item> plan, double satisfaction) {
-        this(name, budget);
-        this.plan = new ArrayList<>(plan);
-        this.satisfaction = satisfaction;
+    public Type getType() {
+        return type;
     }
 
     public String getName() {
@@ -28,7 +45,27 @@ public class Customer {
     }
 
     public void enterSupermarket() {
-        System.out.println(name + " entered src.Supermarket");
+        System.out.println(name + " entered Supermarket");
+    }
+
+    public void exitSupermarket() {
+        System.out.println(name + " left Supermarket");
+    }
+
+    public boolean buyItem(ArrayList<Item> shelves) {
+        Optional<Item> item = Rand.pickRandom(shelves);
+        if (item.isEmpty() || item.get().isEmpty()) {
+            return false;
+        }
+        item.get().changeAmount(-1);
+        for (Item item2 : bought) {
+            if (item2.sameType(item.get())) {
+                item2.changeAmount(1);
+                return true;
+            }
+        }
+        bought.add(new Item(item.get().getType()));
+        return true;
     }
 
     public void makeComment() {
@@ -37,10 +74,6 @@ public class Customer {
     }
 
     public void pay() {
-
-    }
-
-    public void exitSupermarket() {
-        System.out.println(name + " left src.Supermarket");
+        // Add transaction
     }
 }

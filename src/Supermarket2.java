@@ -6,6 +6,7 @@ public class Supermarket2 {
     private double deposit;
     private double rating;
     private int cleanliness;
+    private Journal journal;
 
     private double buyPrice;
     private boolean isPopular;
@@ -35,12 +36,12 @@ public class Supermarket2 {
 
 
 
-    public Supermarket2(String name, double deposit, double rating, int cleanliness) {
+    public Supermarket2(String name, double deposit, double rating, int cleanliness, Journal journal) {
         this.name = name;
         this.deposit = deposit;
         this.rating = rating;
         this.cleanliness = cleanliness;
-
+        this.journal = journal;
 
         shelves = new Shelf[3];
         for (int i = 0; i < shelves.length; i++) {
@@ -91,8 +92,6 @@ public class Supermarket2 {
         if (r >= 1 && r <= 5) {
             rating = r;
         }
-
-
     }
     public double sell(int ID, int quantity) {               // First it checks which shelf is the object you are trying to sell on, then that item's stock gets reduced by the quantity, finally it returns the money.
         Shelf s = null;
@@ -105,9 +104,15 @@ public class Supermarket2 {
         int sold = Math.min(s.getStock(),quantity);
         s.setStock(s.getStock() - quantity);
         timesBought[ID] += quantity;
+
+        // Journal integration
+
+        journal.addEntry(new Transaction("Cash", "Sale Income", sold * sellPrice[ID], 1));
+        journal.addEntry(new Transaction("Cost of Goods Sold", "Merchandise Inventory", sold * getMarketPrice(Shelf.getItemStr(ID)), 1));
+
+        //
+
         return sold * sellPrice[ID];
-
-
     }
     public void purchaseItems(int ID, int amount) {                // Buy stuff from farm
         if (deposit <= amount * buyPrice) {
@@ -115,6 +120,12 @@ public class Supermarket2 {
         } else {
             System.out.println("You don't have enough money");
         }
+        
+        // Journal integration
+
+        journal.addEntry(new Transaction(Shelf.getItemStr(ID), "Cash", amount * buyPrice, 1));
+
+        //
     }
     public void reduceCustomer() {                            // If a popular item has no stocks, customers reduce
         for (int id = 0; id < Shelf.NUM_ITEMS; id++) {
@@ -144,12 +155,19 @@ public class Supermarket2 {
     public int getStock(int ID) {              // Returns the amount of stock on a certain Shelf
         return shelves[ID].getStock();
     }
-    public void fillShelf(int ID, int amount) {
-        if (shelves[ID].getStock() < Shelf.MAX_STOCK) {
+    public void fillShelf(int shelfID, int amount, int itemID) {
+        if (shelves[shelfID].getStock() < Shelf.MAX_STOCK) {
             System.out.println("The Shelf has been filled");
         }
-        shelves[ID].addStock(amount);
-    }
+        if (shelves[shelfID].getItemID() <= 0) {
+            shelves[shelfID].setItemID(itemID);
+        } else if (shelves[shelfID].getItemID() != itemID) {
+            System.out.println("This shelf has something else");
+        } else {
+            shelves[shelfID].addStock(amount);
+        }
+        // First it checks the amount of stuff on the shelf you are trying to fill. getItemID <= 0 means the shelf is empty, if the shelf is empty, it sets the item you are trying to put on (ID) on that shelf. If the shelf has something else, it will warn you. If conditions allow, the shelf will finally add stock.
+    }   // The shelf needs to know which item is on there and which shelf is the item on, so the sell method can work properly.
     public void emptyShelf(int ID) {
         shelves[ID].setStock(0);
     }

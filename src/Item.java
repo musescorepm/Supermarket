@@ -14,6 +14,11 @@ public class Item implements Cloneable {
         this.amount = 0;
     }
 
+    Item(Type type) {
+        this.type = type;
+        this.amount = 0;
+    }
+
     Item(Type type, int amount) {
         this.type = type;
         this.amount = amount;
@@ -39,6 +44,10 @@ public class Item implements Cloneable {
         amount += d;
         assert amount >= 0;
         return amount;
+    }
+
+    public boolean sameType(Item item) {
+        return this.type == item.getType();
     }
 
     @Override
