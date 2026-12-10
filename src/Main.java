@@ -6,7 +6,7 @@ public class Main {
     private String name;
     private int day = 0;
 
-    private Journal journal = new Journal(1024);
+    private Journal journal = new Journal();
     private Supermarket supermarket = new Supermarket();
     private final Hiring hiring = new Hiring();
     private final Information information = new Information(journal);
