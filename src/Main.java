@@ -52,7 +52,7 @@ public class Main {
         dayThread.start();
     }
 
-    private void loop() {
+    private void mainMenu() {
         while (true) {
             Log.clear();
 
@@ -100,7 +100,7 @@ public class Main {
         introduction();
         promptName();
         startDayTimer(); // Starts the 6-minute clock once in the background
-        loop();
+        mainMenu();
     }
 
     private void announcements() {
