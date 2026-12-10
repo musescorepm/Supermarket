@@ -16,7 +16,6 @@ public class Information {
         this.journal = journal;
     }
 
-
     public void openMenu() {
         while (true) {
             Log.println();
