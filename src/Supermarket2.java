@@ -1,5 +1,5 @@
 public class Supermarket2 {
-
+   // NOTE: The ID for each product is the same as the index of the following arrays: sellPrice, timesBought, and backroomStock
 
     private String name;
     private double deposit;
@@ -142,6 +142,16 @@ public class Supermarket2 {
             shelves = newShelf;
 
         }
+    }
+    public int getStock(int ID) {              // Returns the amount of stock on a certain Shelf
+        return shelves[ID].getStock();
+    }
+
+    public void fillShelf(int ID, int amount) {
+        if (shelves[ID].getStock() < Shelf.MAX_STOCK) {
+            System.out.println("The Shelf has been filled");
+        }
+        shelves[ID].addStock(amount);
     }
 
 
