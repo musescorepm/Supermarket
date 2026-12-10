@@ -1,5 +1,6 @@
 public class Supermarket2 {
    // NOTE: The ID for each product is the same as the index of the following arrays: sellPrice, timesBought, and backroomStock
+   // THE SHELF'S ID AND ITEM'S ID ARE DIFFERENT because if the cucumber is on index 0, it won't nessarily be on the shelf array index 0.
 
     private String name;
     private double deposit;
@@ -115,8 +116,6 @@ public class Supermarket2 {
             System.out.println("You don't have enough money");
         }
     }
-
-
     public void reduceCustomer() {                            // If a popular item has no stocks, customers reduce
         for (int id = 0; id < Shelf.NUM_ITEMS; id++) {
             if (isPopular(id) && shelves[id].getStock() == 0 ) {
@@ -124,7 +123,6 @@ public class Supermarket2 {
             }
         }
     }
-
     public void addShelf() {
         if (shelves.length >= Shelf.MAX_STOCK) {
             System.out.println("Shelves is full");
@@ -146,13 +144,16 @@ public class Supermarket2 {
     public int getStock(int ID) {              // Returns the amount of stock on a certain Shelf
         return shelves[ID].getStock();
     }
-
     public void fillShelf(int ID, int amount) {
         if (shelves[ID].getStock() < Shelf.MAX_STOCK) {
             System.out.println("The Shelf has been filled");
         }
         shelves[ID].addStock(amount);
     }
+    public void emptyShelf(int ID) {
+        shelves[ID].setStock(0);
+    }
+
 
 
 
