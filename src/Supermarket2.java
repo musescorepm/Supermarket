@@ -174,11 +174,4 @@ public class Supermarket2 {
     public void emptyShelf(int ID) {
         shelves[ID].setStock(0);
     }
-
-
-
-
-
-
-
 }

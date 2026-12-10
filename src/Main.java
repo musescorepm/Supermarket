@@ -9,9 +9,9 @@ public class Main {
     private double money = INIT_MONEY;
     private int day = 0;
 
-    private Supermarket supermarket = new Supermarket();
-    private final Hiring hiring = new Hiring();
     private Journal journal = new Journal(1024);
+    private Supermarket supermarket = new Supermarket2(50, 50, 50, 50, journal);
+    private final Hiring hiring = new Hiring();
     private final Information information = new Information(journal);
     private ArrayList<String> messages = new ArrayList<>();
 
@@ -172,7 +172,7 @@ public class Main {
                 break;
             case 4:
                 Log.println("Viewing Inventory...");
-                // GEORGE CODE
+                break;
             case 5:
                 Log.println("Going Back...");
                 break;
