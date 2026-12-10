@@ -45,18 +45,10 @@ public class Shelf {
         }
         return "Invalid ID";
     }     // Return the item in String from the ID
-
-
     public void addStock(int amount) {                // Add stock on the shelf
         int added = Math.min(amount, MAX_STOCK - amount);
         stock += added;
     }
-    public void removeStock(int amount) {
-        int removed = Math.min(amount,stock);
-        stock -= removed;
-    }
-
-
     public int getStock() {
         return stock;
     }
@@ -65,6 +57,9 @@ public class Shelf {
     }
     public int getItemID() {
         return itemID;
+    }
+    public void setItemID(int a) {
+        itemID = a;
     }
     public static double getShelfPrice() {
         return shelfPrice;

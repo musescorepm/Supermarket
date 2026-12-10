@@ -144,12 +144,19 @@ public class Supermarket2 {
     public int getStock(int ID) {              // Returns the amount of stock on a certain Shelf
         return shelves[ID].getStock();
     }
-    public void fillShelf(int ID, int amount) {
-        if (shelves[ID].getStock() < Shelf.MAX_STOCK) {
+    public void fillShelf(int shelfID, int amount, int itemID) {
+        if (shelves[shelfID].getStock() < Shelf.MAX_STOCK) {
             System.out.println("The Shelf has been filled");
         }
-        shelves[ID].addStock(amount);
-    }
+        if (shelves[shelfID].getItemID() <= 0) {
+            shelves[shelfID].setItemID(itemID);
+        } else if (shelves[shelfID].getItemID() != itemID) {
+            System.out.println("This shelf has something else");
+        } else {
+            shelves[shelfID].addStock(amount);
+        }
+        // First it checks the amount of stuff on the shelf you are trying to fill. getItemID <= 0 means the shelf is empty, if the shelf is empty, it sets the item you are trying to put on (ID) on that shelf. If the shelf has something else, it will warn you. If conditions allow, the shelf will finally add stock.
+    }   // The shelf needs to know which item is on there and which shelf is the item on, so the sell method can work properly.
     public void emptyShelf(int ID) {
         shelves[ID].setStock(0);
     }
