@@ -1,7 +1,12 @@
+import java.util.ArrayList;
+
 public class Supermarket {
+    private static int INIT_SHELVES = 3;
+
     private double rating = 3.;
     private double cleanliness = 100;  // 0-100
     private int popularity = 0;
+    private ArrayList<Item> shelves = new ArrayList<>(INIT_SHELVES);
 
     public Supermarket() {}
 
@@ -20,5 +25,13 @@ public class Supermarket {
 
     public int getPopularity() {
         return popularity;
+    }
+
+    public int countShelves() {
+        return shelves.size();
+    }
+
+    public Item getItem(int shelveIndex) {
+        return shelves.get(shelveIndex);
     }
 }

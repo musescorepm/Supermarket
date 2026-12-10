@@ -68,7 +68,7 @@ public class Main {
             Log.println("2. Information");
             Log.println("3. Hiring");
             Log.println("4. Supermarket");
-            Log.println("5. Exit");
+            Log.println("0. Exit");
             Log.println();
 
             Log.print("Enter your action: ");
@@ -85,7 +85,7 @@ public class Main {
                     break;
                 case 4:
                     break;
-                case 5:
+                case 0:
                     System.exit(0);
                     break;
                 default:
