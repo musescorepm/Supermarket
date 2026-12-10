@@ -93,7 +93,7 @@ public class Main {
                     hiring.openMenu();
                     break;
                 case 4:
-                    
+                    Supermarketthing();
                     break;
                 case 0:
                     System.exit(0);
@@ -130,7 +130,7 @@ public class Main {
         Console.pass();
     }
 
-    private static void Supermarket() {
+    private void Supermarketthing() {
         Log.println("Welcome to the Supermarket!");
         Log.println("1. View Stock");
         Log.println("2. Purchase Items");
@@ -170,7 +170,8 @@ public class Main {
                 Log.println("How many do you want to buy? ");
                 int quantity = Console.readChoice();
 
-
+                supermarket.purchaseItems(itemChoice, quantity);
+                break;
             case 3:
                 Log.println("Setting Price...");
                 // AIDEN CODE
