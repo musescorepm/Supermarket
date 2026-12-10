@@ -70,6 +70,7 @@ public class Main {
             Log.println("2. Information");
             Log.println("3. Hiring");
             Log.println("4. Supermarket");
+            Log.println("5. Next Day");
             Log.println("0. Exit");
             Log.println();
 
@@ -87,6 +88,10 @@ public class Main {
                     hiring.openMenu();
                     break;
                 case 4:
+                    break;
+                case 5:
+                    day++;
+                    Log.println("Day " + day + " has started.");
                     break;
                 case 0:
                     System.exit(0);
