@@ -13,7 +13,22 @@ public class Supermarket2 {
     public Shelf[] shelves;
 
 
-    public static final double[] marketPrices = {1.99, 1.50, 2.99, 1.99, 3.50, 7.99, 0.99, 2.50, 2.99, 4.50, 9.99, 4.99, 4.99, 5.99};
+    public static final double cucumber_marketPrice = 1.99;
+    public static final double carrot_marketPrice = 1.50;
+    public static final double tomato_marketPrice = 2.99;
+    public static final double potato_marketPrice = 1.99;
+    public static final double cabbage_marketPrice = 3.50;
+    public static final double pumpkin_marketPrice = 7.99;
+    public static final double wheat_marketPrice = 0.99;
+    public static final double beetRoot_marketPrice = 2.50;
+    public static final double sugarCane_marketPrice = 2.99;
+    public static final double apple_marketPrice = 4.50;
+    public static final double watermelon_marketPrice = 9.99;
+    public static final double orange_marketPrice = 4.99;
+    public static final double strawberry_marketPrice = 4.99;
+    public static final double blueberry_marketPrice = 5.99;
+
+
     private static double[] sellPrice = new double[14];
     private static int[] timesBought = new int[14];
     private static int[] backroomStock = new int[14];
@@ -38,20 +53,20 @@ public class Supermarket2 {
 
     public static double getMarketPrice(String item) {
         switch (item) {
-            case ("cucumber"): return marketPrices[0];
-            case ("carrot"): return marketPrices[1];
-            case ("tomato"): return marketPrices[2];
-            case ("potato"): return marketPrices[3];
-            case ("cabbage"): return marketPrices[4];
-            case ("pumpkin"): return marketPrices[5];
-            case ("wheat"): return marketPrices[6];
-            case ("beet root"): return marketPrices[7];
-            case ("sugar cane"): return marketPrices[8];
-            case ("apple"): return marketPrices[9];
-            case ("watermelon"): return marketPrices[10];
-            case ("orange"): return marketPrices[11];
-            case ("strawberry"): return marketPrices[12];
-            case ("blueberry"): return marketPrices[13];
+            case ("cucumber"): return cucumber_marketPrice;
+            case ("carrot"): return carrot_marketPrice;
+            case ("tomato"): return tomato_marketPrice;
+            case ("potato"): return potato_marketPrice;
+            case ("cabbage"): return cabbage_marketPrice;
+            case ("pumpkin"): return pumpkin_marketPrice;
+            case ("wheat"): return wheat_marketPrice;
+            case ("beet root"): return beetRoot_marketPrice;
+            case ("sugar cane"): return sugarCane_marketPrice;
+            case ("apple"): return apple_marketPrice;
+            case ("watermelon"): return watermelon_marketPrice;
+            case ("orange"): return orange_marketPrice;
+            case ("strawberry"): return strawberry_marketPrice;
+            case ("blueberry"): return blueberry_marketPrice;
         }
         return 0;
     } // Get the market price of an item

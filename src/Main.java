@@ -9,9 +9,9 @@ public class Main {
     private double money = INIT_MONEY;
     private int day = 0;
 
-    private Supermarket supermarket = new Supermarket();
-    private final Hiring hiring = new Hiring();
     private Journal journal = new Journal(1024);
+    private Supermarket supermarket = new Supermarket2(50, 50, 50, 50, journal);
+    private final Hiring hiring = new Hiring();
     private final Information information = new Information(journal);
     private ArrayList<String> messages = new ArrayList<>();
 
@@ -88,6 +88,7 @@ public class Main {
                     hiring.openMenu();
                     break;
                 case 4:
+                    Supermarketthing();
                     break;
                 case 5:
                     day++;
@@ -125,7 +126,65 @@ public class Main {
         Console.pass();
     }
 
+    private void Supermarketthing() {
+        Log.println("Welcome to the Supermarket!");
+        Log.println("1. View Stock");
+        Log.println("2. Purchase Items");
+        Log.println("3. Set Price");
+        Log.println("4. View Inventory");
+        Log.println("5. Back");
+        Log.print("Enter your action: ");
+        int choice1 = Console.readChoice();
+
+        switch (choice1) {
+            case 1:
+                Log.println("Viewing Stock...");
+                // ADD AIDEN CODE
+            case 2:
+                Log.println("Purchasing Items...");
+                Log.println("\n Enter the item name: ");
+                Log.println("\n Cucumber: 0\n" + 
+                            " Carrot: 1\n" + 
+                            " Tomato: 2\n" + 
+                            " Potato: 3\n" + 
+                            " Cabbage: 4\n" + 
+                            " Pumpkin: 5\n" + 
+                            " Wheat: 6\n" + 
+                            " Beetroot: 7\n" + 
+                            " Sugarcane: 8\n" + 
+                            " Apple: 9\n" + 
+                            " Watermelon: 10\n" + 
+                            " Orange: 11\n" + 
+                            " Strawberry: 12\n" + 
+                            " Blueberry: 13\n");
+
+                Log.println("What do you want to buy? (Enter the number): ");
+                int itemChoice = Console.readChoice();
+
+                Log.println("How many do you want to buy? ");
+                int quantity = Console.readChoice();
+
+                supermarket.purchaseItems(itemChoice, quantity);
+                break;
+            case 3:
+                Log.println("Setting Price...");
+                // AIDEN CODE
+                break;
+            case 4:
+                Log.println("Viewing Inventory...");
+                break;
+            case 5:
+                Log.println("Going Back...");
+                break;
+            default:
+                Log.println("Invalid choice");
+                Console.pass();
+                break;
+        }
+    }
+
     public static void main(String[] args) {
         new Main();
     }
 }
+
