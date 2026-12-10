@@ -11,7 +11,7 @@ public class Supermarket2 {
     private double buyPrice;
     private boolean isPopular;
     public Shelf[] shelves;
-
+    public Journal journal;
 
     public static final double cucumber_marketPrice = 1.99;
     public static final double carrot_marketPrice = 1.50;
@@ -28,13 +28,17 @@ public class Supermarket2 {
     public static final double strawberry_marketPrice = 4.99;
     public static final double blueberry_marketPrice = 5.99;
 
-
     private static double[] sellPrice = new double[14];
     private static int[] timesBought = new int[14];
     private static int[] backroomStock = new int[14];
 
+    public Supermarket2(String name, double deposit, double rating, int cleanliness, Journal journal) {
+        this.name = name;
+        this.deposit = deposit;
+        this.rating = rating;
+        this.cleanliness = cleanliness;
+        this.journal = journal;
 
-    public Supermarket2() {
         shelves = new Shelf[3];
         for (int i = 0; i < shelves.length; i++) {
             shelves[i] = new Shelf();
@@ -42,12 +46,7 @@ public class Supermarket2 {
         }
     }
 
-    public Supermarket2(String name, double deposit, double rating, int cleanliness) {
-        this.name = name;
-        this.deposit = deposit;
-        this.rating = rating;
-        this.cleanliness = cleanliness;
-
+    public Supermarket2() {
         shelves = new Shelf[3];
         for (int i = 0; i < shelves.length; i++) {
             shelves[i] = new Shelf();
@@ -96,13 +95,12 @@ public class Supermarket2 {
     public double getDeposit() {
         return deposit;
     }
-
+    
     public void setRatings(int r) {
         if (r >= 1 && r <= 5) {
             rating = r;
         }
     }
-
 
     public double sell(int ID, int quantity) {               // First it checks which shelf is the object you are trying to sell on, then that item's stock gets reduced by the quantity, finally it returns the money.
         Shelf s = null;
@@ -115,8 +113,15 @@ public class Supermarket2 {
         int sold = Math.min(s.getStock(),quantity);
         s.setStock(s.getStock() - quantity);
         timesBought[ID] += quantity;
-        return sold * sellPrice[ID];
 
+        // Journal integration
+
+        journal.addEntry(new Transaction("Cash", "Sale Income", sold * sellPrice[ID], 1));
+        journal.addEntry(new Transaction("Cost of Goods Sold", "Merchandise Inventory", sold * getMarketPrice(Shelf.getItemStr(ID)), 1));
+
+        //
+
+        return sold * sellPrice[ID];
     }
 
     public double getRating() {
@@ -129,6 +134,12 @@ public class Supermarket2 {
         } else {
             System.out.println("You don't have enough money");
         }
+
+        // Journal integration
+
+        journal.addEntry(new Transaction(Shelf.getItemStr(ID), "Cash", amount * buyPrice, 1));
+
+        //
     }
 
     public void reduceCustomer() {                            // If a popular item has no stocks, customers reduce

@@ -1,4 +1,7 @@
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import tool.Console;
 import tool.Log;
 
@@ -10,10 +13,12 @@ public class Main {
     private int day = 0;
 
     private Supermarket2 supermarket = new Supermarket2();
-    private final Hiring hiring = new Hiring();
     private Journal journal = new Journal(1024);
+    private final Hiring hiring = new Hiring();
     private final Information information = new Information(journal);
     private ArrayList<String> messages = new ArrayList<>();
+    private List<Customer> customers = Collections.synchronizedList(new ArrayList<>());
+    // Make a list of customers that will come to the supermarket.
 
     private void introduction() {
         Log.println("You have a supermarket with 50'000 in debt");
@@ -34,25 +39,27 @@ public class Main {
         name = Console.readName();
     }
 
-    private void startDayTimer() {
-        Thread dayThread = new Thread(new Runnable() {
+    private void customerCome() {
+        Thread customerThread = new Thread(new Runnable() {
             @Override
             public void run() {
                 while (true) {
                     try {
-                        // 6-minute timer in the background
-                        Thread.sleep(360000);
-                        day++;
-                        messages.add("Day " + day + " has passed!");
+                        Thread.sleep(10000);
+                        if (day >= 1) {
+                            Customer customer = new Customer(Customer.Type.GENERAL, "Customer", 100);
+                            customers.add(customer);
+                        }
                     } catch (InterruptedException e) {
                         break;
                     }
                 }
             }
         });
-        dayThread.setDaemon(true);
-        dayThread.start();
+        customerThread.setDaemon(true);
+        customerThread.start();
     }
+
 
     private void mainMenu() {
         while (true) {
@@ -109,7 +116,7 @@ public class Main {
     private Main() {
         introduction();
         promptName();
-        startDayTimer(); // Starts the 6-minute clock once in the background
+        customerCome();
         mainMenu();
     }
 
@@ -174,7 +181,7 @@ public class Main {
                 break;
             case 4:
                 Log.println("Viewing Inventory...");
-                // GEORGE CODE
+                break;
             case 5:
                 Log.println("Going Back...");
                 break;
