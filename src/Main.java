@@ -2,7 +2,6 @@ import java.util.ArrayList;
 import tool.Console;
 import tool.Log;
 
-
 public class Main {
     private static int INIT_MONEY = -50000;
 
@@ -33,6 +32,26 @@ public class Main {
         name = Console.readName();
     }
 
+    private void startDayTimer() {
+        Thread dayThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                while (true) {
+                    try {
+                        // 6-minute timer in the background
+                        Thread.sleep(360000);
+                        day++;
+                        messages.add("Day " + day + " has passed!");
+                    } catch (InterruptedException e) {
+                        break;
+                    }
+                }
+            }
+        });
+        dayThread.setDaemon(true);
+        dayThread.start();
+    }
+
     private void loop() {
         while (true) {
             Log.clear();
@@ -41,6 +60,7 @@ public class Main {
             Log.println();
 
             Log.green("Money: $" + String.format("%.2f", money));
+            Log.println("Day: " + day);
             Log.yellow("Rating: " + String.format("%.1f", supermarket.getRating()));
             Log.println();
 
@@ -55,15 +75,23 @@ public class Main {
             int choice = Console.readChoice();
 
             switch (choice) {
-                case 1 -> announcements();
-                case 2 -> {}
-                case 3 -> hiring.openMenu();
-                case 4 -> {}
-                case 5 -> System.exit(0);
-                default -> {
+                case 1:
+                    announcements();
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    hiring.openMenu();
+                    break;
+                case 4:
+                    break;
+                case 5:
+                    System.exit(0);
+                    break;
+                default:
                     Log.println("Invalid choice");
                     Console.pass();
-                }
+                    break;
             }
         }
     }
@@ -71,6 +99,7 @@ public class Main {
     private Main() {
         introduction();
         promptName();
+        startDayTimer(); // Starts the 6-minute clock once in the background
         loop();
     }
 
@@ -79,18 +108,16 @@ public class Main {
 
         if (messages.isEmpty()) {
             Log.println(Log.LIGHT_RED, "-- No Messages --");
-        }else {
+        } else {
             for (String message : messages) {
                 Log.println(Log.LIGHT_GREEN, message);
             }
         }
+        Log.println(Log.LIGHT_YELLOW, "\n Back?");
+        Console.pass();
     }
 
-    private void nextDay() {
-        day++;
-    }
-
-    static void main(String[] args) {
+    public static void main(String[] args) {
         new Main();
     }
 }
