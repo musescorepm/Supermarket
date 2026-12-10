@@ -75,5 +75,6 @@ public class Customer {
 
     public void pay() {
         // Add transaction
+
     }
 }

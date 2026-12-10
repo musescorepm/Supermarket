@@ -32,6 +32,14 @@ public class Supermarket2 {
         }
     }
 
+    public Supermarket2() {
+        shelves = new Shelf[3];
+        for (int i = 0; i < shelves.length; i++) {
+            shelves[i] = new Shelf();
+            // As soon as the game starts, the player starts with 3 shelves
+        }
+    }
+
 
     public static double getMarketPrice(String item) {
         switch (item) {
@@ -101,6 +109,11 @@ public class Supermarket2 {
 
         return sold * sellPrice[ID];
     }
+
+    public double getRating() {
+        return rating;
+    }
+
     public void purchaseItems(int ID, int amount) {                // Buy stuff from farm
         if (deposit <= amount * buyPrice) {
             backroomStock[ID] += amount;
@@ -114,6 +127,7 @@ public class Supermarket2 {
 
         //
     }
+
     public void reduceCustomer() {                            // If a popular item has no stocks, customers reduce
         for (int id = 0; id < Shelf.NUM_ITEMS; id++) {
             if (isPopular(id) && shelves[id].getStock() == 0 ) {
@@ -121,6 +135,7 @@ public class Supermarket2 {
             }
         }
     }
+
     public void addShelf() {                      // Add shelves
         if (shelves.length >= Shelf.MAX_STOCK) {
             System.out.println("Shelves is full");
@@ -142,6 +157,7 @@ public class Supermarket2 {
     public int getStock(int ID) {              // Returns the amount of stock on a certain Shelf
         return shelves[ID].getStock();
     }
+
     public void fillShelf(int shelfID, int amount, int itemID) {   // Fill shelf with items
         if (shelves[shelfID].getStock() < Shelf.MAX_STOCK) {
             System.out.println("The Shelf has been filled");
