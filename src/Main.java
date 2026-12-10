@@ -58,7 +58,8 @@ public class Main {
             Log.println("Welcome to " + name + "'s supermarket!");
             Log.println();
 
-            Log.green("Money: $" + String.format("%.2f", supermarket.getBalance()));
+            Log.green("Cash: $" + String.format("%.2f", supermarket.getBalance()));
+            Log.green("Debt: $" + String.format("%.2f", supermarket.getDebt()));
             Log.println("Day: " + day);
             Log.yellow("Rating: " + String.format("%.1f", supermarket.getRating()));
             Log.println();

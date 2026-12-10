@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 public class Journal {
-    private int entry = 0;
     private ArrayList<Transaction> journal = new ArrayList<>();
 
     public Journal() {}
