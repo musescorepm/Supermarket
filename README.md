@@ -1,2 +1,2 @@
-# src.Supermarket
+# Supermarket
 A supermarket collaboration game

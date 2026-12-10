@@ -1,5 +1,5 @@
 import java.util.ArrayList;
-import java.util.Scanner;
+import tool.Console;
 import tool.Log;
 
 
@@ -8,42 +8,40 @@ public class Main {
 
     private String name;
     private double money = INIT_MONEY;
-    private double rating = 3;
     private int day = 0;
-    public ArrayList<String> messages = new ArrayList<>();
 
-    private Scanner console = new Scanner(System.in);
+    private Supermarket supermarket = new Supermarket();
+    private final Hiring hiring = new Hiring();
+    private ArrayList<String> messages = new ArrayList<>();
 
     private void introduction() {
         Log.println("You have a supermarket with 50'000 in debt");
-        Log.println("<Press Enter to Proceed>");
-        console.nextLine();
+        Console.pass();
         Log.clear();
 
         Log.println("Your job is to make your business prosperous");
-        Log.println("<Press Enter to Proceed>");
-        console.nextLine();
+        Console.pass();
         Log.clear();
 
         Log.println("Customers will arrive to your store in 1 day.");
-        Log.println("<Press Enter to Proceed>");
-        console.nextLine();
+        Console.pass();
         Log.clear();
     }
 
     private void promptName() {
         Log.println("Name of your Supermarket?");
-        name = console.nextLine();
-        // TODO: Reject invalid names
+        name = Console.readName();
     }
 
     private void loop() {
         while (true) {
-            Log.println("Welcome to " + name + "!");
+            Log.clear();
+
+            Log.println("Welcome to " + name + "'s supermarket!");
             Log.println();
 
-            Log.green("Money: " + String.format("%.2f", money) + "$");
-            Log.yellow("Rating: " + String.format("%.1f", rating));
+            Log.green("Money: $" + String.format("%.2f", money));
+            Log.yellow("Rating: " + String.format("%.1f", supermarket.getRating()));
             Log.println();
 
             Log.println("1. Announcements");
@@ -54,20 +52,19 @@ public class Main {
             Log.println();
 
             Log.print("Enter your action: ");
-            int choice = console.nextInt();
+            int choice = Console.readChoice();
 
             switch (choice) {
                 case 1 -> announcements();
-                case 2 -> announcements();
-                case 3 -> announcements();
-                case 4 -> announcements();
+                case 2 -> {}
+                case 3 -> hiring.openMenu();
+                case 4 -> {}
                 case 5 -> System.exit(0);
-                default -> Log.println("Invalid choice");
+                default -> {
+                    Log.println("Invalid choice");
+                    Console.pass();
+                }
             }
-
-            Log.println("<Press Enter to Proceed>");
-            console.nextLine();
-            Log.clear();
         }
     }
 
@@ -75,13 +72,6 @@ public class Main {
         introduction();
         promptName();
         loop();
-    }
-
-    private double taxes(double a) {
-        if (money < 0) {
-            return (a * -1) - (a * -1) * 0.1;
-        }
-        return a - a * 0.1;
     }
 
     private void announcements() {
