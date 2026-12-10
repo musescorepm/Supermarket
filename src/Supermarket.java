@@ -1,3 +1,6 @@
+import tool.Console;
+import tool.Log;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 
@@ -25,6 +28,7 @@ public class Supermarket {
         this.rating = rating;
         this.cleanliness = cleanliness;
     }
+    
 
     public double getBalance() {
         return balance;
@@ -107,5 +111,101 @@ public class Supermarket {
         if (shelf.isEmpty() || !addStock(shelf)) return false;
         shelves.set(shelfIndex, new Item());
         return true;
+    }
+
+    private Item.Type chooseProduct() {
+        Item.Type[] types = Item.Type.values();
+        for (int i = 1; i < types.length; i++) {
+            Log.println((i - 1) + ". " + types[i]);
+        }
+        Log.print("Product number: ");
+        int choice = Console.readChoice();
+        if (choice < 0 || choice >= types.length - 1) {
+            Log.println("Invalid product");
+            return null;
+        }
+        return types[choice + 1];
+    }
+
+    public void openMenu() {
+        while (true) {
+            Log.clear();
+
+            Log.println("1. View stock");
+            Log.println("2. Purchase items");
+            Log.println("3. Set sell price");
+            Log.println("4. View shelves");
+            Log.println("5. Fill shelf");
+            Log.println("6. Empty shelf into stock");
+            Log.println("0. Back");
+            Log.println();
+
+            Log.print("Enter your action: ");
+            switch (Console.readChoice()) {
+                case 1 -> {
+                    for (Item.Type type : Item.Type.values()) {
+                        if (type != Item.Type.NONE) {
+                            Log.println(String.format("%s | Backroom: %d | Sell price: $%.2f",
+                                    type, getStock(type), getSellPrice(type)));
+                        }
+                    }
+                    Console.pass();
+                }
+                case 2 -> {
+                    Item.Type type = chooseProduct();
+                    Log.print(String.format("Quantity to buy at $%.2f each: ", type.getMarketPrice()));
+                    int quantity = Console.readChoice();
+                    if (purchaseItems(new Item(type, quantity))) {
+                        Log.println("Added to backroom stock.");
+                    } else {
+                        Log.println("Invalid stock quantity.");
+                    }
+                    Console.pass();
+                }
+                case 3 -> {
+                    Item.Type type = chooseProduct();
+                    Log.print("New sell price: ");
+                    try {
+                        setSellPrice(type, Double.parseDouble(Console.nextLine()));
+                        Log.println("Price updated.");
+                        Console.pass();
+                    } catch (IllegalArgumentException e) {
+                        Log.println("Enter a valid price.");
+                    }
+                }
+                case 4 -> {
+                    for (int i = 0; i < countShelves(); i++) {
+                        Item item = getItem(i);
+                        Log.println("Shelf " + (i + 1) + ": " + item.getType() + " x " + item.getAmount());
+                    }
+                    Console.pass();
+                }
+                case 5 -> {
+                    Item.Type type = chooseProduct();
+                    Log.print("Shelf number: ");
+                    int shelf = Console.readChoice() - 1;
+                    Log.print("Quantity to move: ");
+                    int quantity = Console.readChoice();
+                    Log.println(fillShelf(shelf, type, quantity)
+                            ? "Shelf filled." : "Invalid shelf number, product, stock and capacity.");
+                    Console.pass();
+                }
+                case 6 -> {
+                    Log.print("Shelf number: ");
+                    Log.println(emptyShelf(Console.readChoice() - 1)
+                            ? "Moved shelf items into stock." : "Could not empty that shelf.");
+                    Console.pass();
+                }
+                case 7 -> {
+                    buyShelf();
+                    Log.println("Added a shelf.");
+                    Console.pass();
+                }
+                case 0 -> {
+                    return;
+                }
+                default -> Log.println("Invalid choice");
+            }
+        }
     }
 }
