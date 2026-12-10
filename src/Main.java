@@ -1,6 +1,8 @@
 import java.util.ArrayList;
 import tool.Console;
 import tool.Log;
+import java.util.Random;
+import java.util.Scanner;
 
 public class Main {
     private static int INIT_MONEY = -50000;
@@ -8,6 +10,7 @@ public class Main {
     private String name;
     private double money = INIT_MONEY;
     private int day = 0;
+    private int customers = 0;
 
     private Supermarket supermarket = new Supermarket();
     private final Hiring hiring = new Hiring();
@@ -32,16 +35,18 @@ public class Main {
         name = Console.readName();
     }
 
-    private void startDayTimer() {
+    private void customerDelay() {
         Thread dayThread = new Thread(new Runnable() {
             @Override
             public void run() {
+                Random rand = new Random();
+
+                int randomDelay = rand.nextInt(10000) + 5000; // Random delay between 5 and 15 seconds
                 while (true) {
                     try {
                         // 6-minute timer in the background
-                        Thread.sleep(360000);
-                        day++;
-                        messages.add("Day " + day + " has passed!");
+                        Thread.sleep(randomDelay);
+                        customers++;
                     } catch (InterruptedException e) {
                         break;
                     }
@@ -69,6 +74,7 @@ public class Main {
             Log.println("3. Hiring");
             Log.println("4. Supermarket");
             Log.println("5. Exit");
+            Log.println("6. Next Day");
             Log.println();
 
             Log.print("Enter your action: ");
@@ -84,9 +90,14 @@ public class Main {
                     hiring.openMenu();
                     break;
                 case 4:
+                    
                     break;
                 case 5:
                     System.exit(0);
+                    break;
+                case 6:
+                    day++;
+                    Log.println("Day " + day + " has started.");
                     break;
                 default:
                     Log.println("Invalid choice");
@@ -99,7 +110,7 @@ public class Main {
     private Main() {
         introduction();
         promptName();
-        startDayTimer(); // Starts the 6-minute clock once in the background
+        customerDelay(); // Starts the random customer arrival timer once in the background
         loop();
     }
 
@@ -115,6 +126,64 @@ public class Main {
         }
         Log.println(Log.LIGHT_YELLOW, "\n Back?");
         Console.pass();
+    }
+
+    private static void Supermarket() {
+        Log.println("Welcome to the Supermarket!");
+        Log.println("1. View Stock");
+        Log.println("2. Purchase Items");
+        Log.println("3. Set Price");
+        Log.println("4. View Inventory");
+        Log.println("5. Back");
+        Log.print("Enter your action: ");
+        int choice1 = Console.readChoice();
+
+        Scanner scanner = new Scanner(System.in);
+
+        switch (choice1) {
+            case 1:
+                Log.println("Viewing Stock...");
+                // ADD AIDEN CODE
+            case 2:
+                Log.println("Purchasing Items...");
+                Log.println("\n Enter the item name: ");
+                Log.println("\n Cucumber: 0\n" + 
+                            " Carrot: 1\n" + 
+                            " Tomato: 2\n" + 
+                            " Potato: 3\n" + 
+                            " Cabbage: 4\n" + 
+                            " Pumpkin: 5\n" + 
+                            " Wheat: 6\n" + 
+                            " Beetroot: 7\n" + 
+                            " Sugarcane: 8\n" + 
+                            " Apple: 9\n" + 
+                            " Watermelon: 10\n" + 
+                            " Orange: 11\n" + 
+                            " Strawberry: 12\n" + 
+                            " Blueberry: 13\n");
+
+                Log.println("What do you want to buy? (Enter the number): ");
+                int itemChoice = Console.readChoice();
+
+                Log.println("How many do you want to buy? ");
+                int quantity = Console.readChoice();
+
+
+            case 3:
+                Log.println("Setting Price...");
+                // AIDEN CODE
+                break;
+            case 4:
+                Log.println("Viewing Inventory...");
+                // GEORGE CODE
+            case 5:
+                Log.println("Going Back...");
+                break;
+            default:
+                Log.println("Invalid choice");
+                Console.pass();
+                break;
+        }
     }
 
     public static void main(String[] args) {
