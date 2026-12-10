@@ -11,6 +11,8 @@ public class Main {
 
     private Supermarket supermarket = new Supermarket();
     private final Hiring hiring = new Hiring();
+    private Journal journal = new Journal(1024);
+    private final Information information = new Information(journal);
     private ArrayList<String> messages = new ArrayList<>();
 
     private void introduction() {
@@ -52,7 +54,7 @@ public class Main {
         dayThread.start();
     }
 
-    private void loop() {
+    private void mainMenu() {
         while (true) {
             Log.clear();
 
@@ -68,7 +70,7 @@ public class Main {
             Log.println("2. Information");
             Log.println("3. Hiring");
             Log.println("4. Supermarket");
-            Log.println("5. Exit");
+            Log.println("0. Exit");
             Log.println();
 
             Log.print("Enter your action: ");
@@ -79,13 +81,14 @@ public class Main {
                     announcements();
                     break;
                 case 2:
+                    information.openMenu();
                     break;
                 case 3:
                     hiring.openMenu();
                     break;
                 case 4:
                     break;
-                case 5:
+                case 0:
                     System.exit(0);
                     break;
                 default:
@@ -100,7 +103,7 @@ public class Main {
         introduction();
         promptName();
         startDayTimer(); // Starts the 6-minute clock once in the background
-        loop();
+        mainMenu();
     }
 
     private void announcements() {

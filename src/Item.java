@@ -1,5 +1,6 @@
 public class Item implements Cloneable {
     public enum Type {
+        NONE,
         CUCUMBER,
         CARROT,
         // TODO: Add more
@@ -8,9 +9,18 @@ public class Item implements Cloneable {
     private Type type;
     private int amount;
 
+    Item() {
+        this.type = Type.NONE;
+        this.amount = 0;
+    }
+
     Item(Type type, int amount) {
         this.type = type;
         this.amount = amount;
+    }
+
+    public boolean isEmpty() {
+        return this.amount == 0;
     }
 
     public Type getType() {
