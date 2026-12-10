@@ -151,6 +151,7 @@ public class Supermarket2 {
         } else if (shelves[shelfID].getItemID() != itemID) {
             System.out.println("This shelf has something else");
         } else {
+            backroomStock[itemID] -= amount;
             shelves[shelfID].addStock(amount);
         }
         // First it checks the amount of stuff on the shelf you are trying to fill. getItemID <= 0 means the shelf is empty, if the shelf is empty, it sets the item you are trying to put on (ID) on that shelf. If the shelf has something else, it will warn you. If conditions allow, the shelf will finally add stock.
@@ -160,4 +161,9 @@ public class Supermarket2 {
     public void emptyShelf(int ID) {
         shelves[ID].setStock(0);
     }
+
+    public void setDeposit(double deposit) {
+        this.deposit = deposit;
+    }
+
 }

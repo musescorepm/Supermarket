@@ -10,7 +10,7 @@ public class Main {
     private int day = 0;
 
     private Journal journal = new Journal(1024);
-    private Supermarket supermarket = new Supermarket2(50, 50, 50, 50, journal);
+    private Supermarket2 supermarket = new Supermarket2("SUPERMARKET", 50, 50, 50, journal);
     private final Hiring hiring = new Hiring();
     private final Information information = new Information(journal);
     private ArrayList<String> messages = new ArrayList<>();
