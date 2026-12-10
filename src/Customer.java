@@ -45,11 +45,11 @@ public class Customer {
     }
 
     public void enterSupermarket() {
-        System.out.println(name + " entered src.Supermarket");
+        System.out.println(name + " entered Supermarket");
     }
 
     public void exitSupermarket() {
-        System.out.println(name + " left src.Supermarket");
+        System.out.println(name + " left Supermarket");
     }
 
     public boolean buyItem(ArrayList<Item> shelves) {
