@@ -9,7 +9,7 @@ public class Main {
     private double money = INIT_MONEY;
     private int day = 0;
 
-    private Supermarket supermarket = new Supermarket();
+    private Supermarket2 supermarket = new Supermarket2();
     private final Hiring hiring = new Hiring();
     private Journal journal = new Journal(1024);
     private final Information information = new Information(journal);
@@ -93,6 +93,7 @@ public class Main {
                 case 5:
                     day++;
                     Log.println("Day " + day + " has started.");
+                    Console.pass();
                     break;
                 case 0:
                     System.exit(0);
@@ -165,6 +166,7 @@ public class Main {
                 int quantity = Console.readChoice();
 
                 supermarket.purchaseItems(itemChoice, quantity);
+                Console.pass();
                 break;
             case 3:
                 Log.println("Setting Price...");
