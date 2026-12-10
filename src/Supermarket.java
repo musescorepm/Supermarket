@@ -1,33 +1,33 @@
 public class Supermarket {
+    private String name;
+    private double deposit;
+    private double rating;
+    private int cleanliness;
 
-        private String name;
-        private double deposit;
-        private double rating;
-        private int cleanliness;
-
-        private double sellPrice;
-        private double buyPrice;
-        private int stock;
-        private int timesBought;
-        private boolean isPopular;
-        private double marketPrice;
-
-
-        public Supermarket(String name, double deposit, double rating, int cleanliness) {
-            this.name = name;
-            this.deposit = deposit;
-            this.rating = rating;
-            this.cleanliness = cleanliness;
-        }
+    private double sellPrice;
+    private double buyPrice;
+    private int stock;
+    private int timesBought;
+    private boolean isPopular;
+    private double marketPrice;
 
 
-    public void setPrice(double p) {                  // Set the price for items
+    public Supermarket(String name, double deposit, double rating, int cleanliness) {
+        this.name = name;
+        this.deposit = deposit;
+        this.rating = rating;
+        this.cleanliness = cleanliness;
+    }
+
+    // Set the price for items
+    public void setPrice(double p) {
         if (p > 0.0) {
             sellPrice = p;
         } else {
             System.out.println("Price can't be negative or free");
         }
     }
+
     public boolean isPopular() {
         return timesBought >= 30;
     }
