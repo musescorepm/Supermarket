@@ -11,6 +11,8 @@ public class Main {
 
     private Supermarket supermarket = new Supermarket();
     private final Hiring hiring = new Hiring();
+    private Journal journal = new Journal(1024);
+    private final Information information = new Information(journal);
     private ArrayList<String> messages = new ArrayList<>();
 
     private void introduction() {
@@ -79,6 +81,7 @@ public class Main {
                     announcements();
                     break;
                 case 2:
+                    information.openMenu();
                     break;
                 case 3:
                     hiring.openMenu();
