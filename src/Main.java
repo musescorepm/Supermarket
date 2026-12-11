@@ -8,6 +8,9 @@ public class Main {
 
     private ArrayList<String> messages = new ArrayList<>();
     private Supermarket supermarket = new Supermarket(messages);
+    private Journal journal = new Journal();
+    private Cheats cheating = new Cheats(new Supermarket(messages));
+
     private final Hiring hiring = new Hiring();
     private final Information information = new Information();
 
@@ -37,7 +40,7 @@ public class Main {
             Log.println("Welcome to " + name + "'s supermarket!");
             Log.println();
 
-            Log.green("Money: $" + String.format("%.2f", supermarket.getBalance()));
+            Log.green("Cash: $" + String.format("%.2f", supermarket.getBalance()));
             Log.println("Day: " + day);
             Log.yellow("Rating: " + String.format("%.1f", supermarket.getRating()));
             Log.println();
@@ -70,6 +73,8 @@ public class Main {
                     day++;
                     Log.println("Day " + day + " has started.");
                     break;
+                case 6:
+                    cheatMenu();
                 case 0:
                     System.exit(0);
                     break;
@@ -81,10 +86,73 @@ public class Main {
         }
     }
 
+    private void cheatMenu() {
+        Log.clear();
+        Log.println("Cheat Menu:");
+        Log.println("1. Cheat Shelves");
+        Log.println("2. Cheat Stock");
+        Log.println("3. Cheat Money");
+        Log.println("4. Add Shelf");
+        Log.println("0. Back");
+        Log.println();
+
+        Log.print("Enter your action: ");
+        int choice = Console.readChoice();
+
+        switch (choice) {
+            case 1:
+                cheating.cheatShelves();
+                Log.println("The shelves have been filled.");
+                Console.pass();
+                break;
+            case 2:
+                cheating.cheatStock();
+                Log.println("Stock has been filled.");
+                Console.pass();
+                break;
+            case 3:
+                cheating.cheatMoney();
+                Log.println("$1000 has been added to your balance.");
+                Console.pass();
+                break;
+            case 4:
+                cheating.addShelf();
+                Log.println("A new shelf has been added.");
+                Console.pass();
+                break;
+
+            case 0:
+                return;
+            default:
+                Log.println("Invalid choice");
+                Console.pass();
+                break;
+        }
+    }
     private Main() {
         introduction();
         promptName();
         mainMenu();
+        endgame();
+    }
+
+    private void endgame() {
+        if (supermarket.getRating() > 5.0) {
+            Log.clear();
+            Log.green("Congratulations! You have won the game!");
+            Log.println("You have achieved a rating of 5.0.");
+            Log.println("Thank you for playing!");
+            Console.pass();
+            System.exit(0);
+        }
+        if (supermarket.getBalance() < 100000) {
+            Log.clear();
+            Log.red("Game Over! You have lost the game!");
+            Log.println("You have a negative balance of $" + String.format("%.2f", supermarket.getBalance()));
+            Log.println("Thank you for playing!");
+            Console.pass();
+            System.exit(0);
+        }
     }
 
     private void announcements() {
