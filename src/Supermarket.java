@@ -8,7 +8,8 @@ public class Supermarket {
     private static final int INIT_SHELVES = 3;
     public static final int SHELF_CAPACITY = 20;
 
-    private double balance = -50_000.;
+    private double debt = 50_000.;
+    private double balance = 0.;
     private double rating = 3.;
     private double cleanliness = 100;  // 0-100
     private int popularity = 0;
@@ -33,6 +34,11 @@ public class Supermarket {
     public double getBalance() {
         return balance;
     }
+
+    public double getDebt() {
+        return debt;
+    }
+
 
     public double getRating() {
         return rating;
@@ -77,7 +83,7 @@ public class Supermarket {
         return true;
     }
 
-    private boolean addStock(Item item) {
+    public boolean addStock(Item item) {
         long total = (long) getStock(item.getType()) + item.getAmount();
         stock.put(item.getType(), (int) total);
         return true;
@@ -208,4 +214,6 @@ public class Supermarket {
             }
         }
     }
+
+
 }

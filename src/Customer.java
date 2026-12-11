@@ -52,9 +52,14 @@ public class Customer {
         System.out.println(name + " left Supermarket");
     }
 
-    public boolean buyItem(ArrayList<Item> shelves) {
+    public boolean buyItem(ArrayList<Item> shelves, Supermarket store) {
         Optional<Item> item = Rand.pickRandom(shelves);
         if (item.isEmpty() || item.get().isEmpty()) {
+            return false;
+        }
+
+        double chance = demand(item.get().getType(), store);
+        if (Math.random() * 100 >= chance) {
             return false;
         }
         item.get().changeAmount(-1);
@@ -76,5 +81,13 @@ public class Customer {
     public void pay() {
         // Add transaction
 
+    }
+    public double demand(Item.Type type, Supermarket store) {
+        double ratio = store.getSellPrice(type) / type.getMarketPrice();
+
+        if (ratio <= 1) {
+            return 100;
+        }
+        return Math.max(0,100 - (ratio - 1) * 100);
     }
 }
