@@ -2,18 +2,7 @@ import tool.Console;
 import tool.Log;
 
 public class Information {
-    private Journal journal;
-
-    public Information(Journal j) {
-        journal = j;
-    }
-
-    public Journal getJournal() {
-        return journal;
-    }
-
-    public void setJournal(Journal journal) {
-        this.journal = journal;
+    public Information() {
     }
 
     public void openMenu() {
@@ -29,9 +18,9 @@ public class Information {
             Log.print("Enter your action: ");
 
             switch (Console.readChoice()) {
-                case 1 -> journal.printBalanceSheet();
-                case 2 -> journal.printIncomeStatement();
-                case 3 -> journal.printJournal();
+                case 1 -> Journal.printBalanceSheet();
+                case 2 -> Journal.printIncomeStatement();
+                case 3 -> Journal.printJournal();
                 case 0 -> { return; }
                 default -> Log.println("Invalid choice");
             }

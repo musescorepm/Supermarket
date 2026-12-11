@@ -25,6 +25,29 @@ public class Item implements Cloneable {
         public double getMarketPrice() {
             return marketPrice;
         }
+
+        @Override
+        public String toString() {
+            String out;
+            switch (name()) {
+                case "CUCUMBER" -> out = "Cucumber";
+                case "CARROT" -> out = "Carrot";
+                case "TOMATO" -> out = "Tomato";
+                case "POTATO" -> out = "Potato";
+                case "CABBAGE" -> out = "Cabbage";
+                case "PUMPKIN" -> out = "Pumpkin";
+                case "WHEAT" -> out = "Wheat";
+                case "BEET_ROOT" -> out = "Beetroot";
+                case "SUGAR_CANE" -> out = "Sugar Cane";
+                case "APPLE" -> out = "Apple";
+                case "WATERMELON" -> out = "Watermelon";
+                case "ORANGE" -> out = "Orange";
+                case "STRAWBERRY" -> out = "Strawberry";
+                case "BLUEBERRY" -> out = "Blueberry";
+                default -> out = "None";
+            }
+            return out;
+        }
     }
 
     private Type type;

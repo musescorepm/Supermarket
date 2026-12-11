@@ -4,16 +4,16 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 public class Journal {
-    private ArrayList<Transaction> journal = new ArrayList<>();
+    private static ArrayList<Transaction> journal = new ArrayList<>();
 
     public Journal() {
     }
 
-    public void addEntry(Transaction t) {
+    public static void addEntry(Transaction t) {
         journal.add(t);
     }
 
-    public void printJournal() {
+    public static void printJournal() {
         System.out.println("| Date |          Accounts          |   Debits  |  Credits  |");
         System.out.println("|      |                            |           |           |");
         for (Transaction t: journal) {
@@ -24,7 +24,7 @@ public class Journal {
         }
     }
 
-    public void printBalanceSheet() {
+    public static void printBalanceSheet() {
         String[] veg = {"cucumber", "carrot", "tomato", "potato", "white cabbage", "pumpkin", "wheat", "beet root", "beetroot", "sugar cane", "apple", "watermelon", "orange", "strawberry", "blueberry"};
         String debit, credit;
         double mi=0, cash=0, ar=0, building=0, land=0, equipment=0, supplies=0, loan=0, mortgage=0, ap=0, value;
@@ -106,7 +106,7 @@ public class Journal {
         System.out.println("Total Liabilities & Owner's Equity   "+Text.padSpaces(String.valueOf(sumDebits), 9, false));
     }
 
-    public void printIncomeStatement() {
+    public static void printIncomeStatement() {
         // Income + COGS
         // Expense
         String debit,credit;

@@ -7,10 +7,9 @@ public class Main {
     private int day = 0;
 
     private ArrayList<String> messages = new ArrayList<>();
-    private Journal journal = new Journal();
-    private Supermarket supermarket = new Supermarket(journal, messages);
+    private Supermarket supermarket = new Supermarket(messages);
     private final Hiring hiring = new Hiring();
-    private final Information information = new Information(journal);
+    private final Information information = new Information();
 
     private void introduction() {
         Log.println("You have a supermarket with 50'000 in debt");
