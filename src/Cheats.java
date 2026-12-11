@@ -3,7 +3,6 @@ import tool.Log;
 
 public class Cheats {
     public Supermarket supermarket;
-    String typed = "";
 
     public Cheats(Supermarket supermarket) {
         this.supermarket = supermarket;
@@ -24,6 +23,7 @@ public class Cheats {
             supermarket.addStock(new Item(type, 20));
         }
     }
+
     public void cheatMoney() {                        // ADDS $1000 TO YOUR BALANCE
             supermarket.setBalance(supermarket.getBalance() + 1000);
     }
