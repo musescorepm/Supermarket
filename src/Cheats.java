@@ -1,3 +1,4 @@
+
 public class Cheats {
 
     public Supermarket supermarket;
@@ -29,6 +30,6 @@ public class Cheats {
     public void addShelf() {
             supermarket.newShelf();
     }
-
+    
 
 }
