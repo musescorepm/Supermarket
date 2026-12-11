@@ -127,6 +127,15 @@ public class Supermarket {
         return types[choice + 1];
     }
 
+    public ArrayList<Item> getShelves() {
+        return shelves;
+    }
+
+    public void updateRating(double satisfy) {
+        // Makes the customer able to make a rating
+        rating += satisfy;
+    }
+
     public void openMenu() {
         while (true) {
             Log.clear();

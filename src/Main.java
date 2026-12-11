@@ -83,6 +83,25 @@ public class Main {
                     Console.pass();
                     break;
             }
+            simulateDay();
+            endgame();
+        }
+    }
+
+    private void simulateDay() {
+        int customerCount = 5;
+        for (int i = 1; i <= customerCount; i++) {
+            Customer c = new Customer(Customer.Type.GENERAL, "Customer #" + i, 50.0);
+            c.enterSupermarket();
+
+            for (int attempts = 0; attempts < 3; attempts++) {
+                c.buyItem(supermarket.getShelves(), supermarket);
+            }
+
+            c.pay(supermarket.getShelves(), supermarket); // 2. Takes items off shelves & fills 'bought'
+            supermarket.updateRating(c.getSatisfaction()); // 3. Updates store rating
+            c.exitSupermarket(supermarket);       // 4. Pays you for everything in 'bought'
+
         }
     }
 
@@ -90,7 +109,6 @@ public class Main {
         introduction();
         promptName();
         mainMenu();
-        endgame();
     }
 
     private void endgame() {

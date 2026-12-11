@@ -2,6 +2,7 @@ import tool.Rand;
 
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.Random;
 
 public class Customer {
     // TODO: Only general customers for now!
@@ -22,6 +23,9 @@ public class Customer {
     private double budgetLeft;
     private double satisfaction;  // 0-100
 
+    ArrayList<Item.Type> wishlist = new ArrayList<>();
+    Random rand = new Random();
+
     public Customer(Type type, String name, double budget) {
         this.type = type;
         this.name = name;
@@ -40,17 +44,74 @@ public class Customer {
         return name;
     }
 
+    public double getSatisfaction() {
+        if (wishlist.isEmpty()) {
+            return satisfaction;
+        }
+
+        double currentSatisfaction = 100.0;
+
+        for (Item.Type wantedType : wishlist) {
+            // 1. Check if the item was actually bought
+            boolean wasBought = false;
+            for (Item item : bought) {
+                if (item.getType() == wantedType && item.getAmount() > 0) {
+                    wasBought = true;
+                    break;
+                }
+            }
+
+            if (!wasBought) {
+                // Penalty if the item was out of stock or they couldn't afford it
+                currentSatisfaction -= 25.0;
+            }
+
+            // 2. Check if the price is too expensive (1.5x market price)
+            double maxFairPrice = wantedType.getMarketPrice() * 1.5;
+            double actualSellPrice = Supermarket.getSellPrice(wantedType);
+
+            if (actualSellPrice <= maxFairPrice) {
+                // Fair price (under or equal to 1.5x market price) -> small bonus
+                currentSatisfaction += 5.0;
+            } else {
+                // Overpriced (above 1.5x market price) -> penalty
+                currentSatisfaction -= 15.0;
+            }
+        }
+
+        // Clamp satisfaction between 0.0 and 100.0
+        this.satisfaction = Math.max(0.0, Math.min(100.0, currentSatisfaction));
+        return this.satisfaction;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
 
     public void enterSupermarket() {
         System.out.println(name + " entered Supermarket");
+        int want = rand.nextInt(14); // Generates 0 to 13
+
+        switch (want) {
+            case 0 -> wishlist.add(Item.Type.CUCUMBER);
+            case 1 -> wishlist.add(Item.Type.CARROT);
+            case 2 -> wishlist.add(Item.Type.TOMATO);
+            case 3 -> wishlist.add(Item.Type.POTATO);
+            case 4 -> wishlist.add(Item.Type.CABBAGE);
+            case 5 -> wishlist.add(Item.Type.PUMPKIN);
+            case 6 -> wishlist.add(Item.Type.WHEAT);
+            case 7 -> wishlist.add(Item.Type.BEET_ROOT);
+            case 8 -> wishlist.add(Item.Type.SUGAR_CANE);
+            case 9 -> wishlist.add(Item.Type.APPLE);
+            case 10 -> wishlist.add(Item.Type.WATERMELON);
+            case 11 -> wishlist.add(Item.Type.ORANGE);
+            case 12 -> wishlist.add(Item.Type.STRAWBERRY);
+            case 13 -> wishlist.add(Item.Type.BLUEBERRY);
+        }
     }
 
-    public void exitSupermarket() {
-        // Journal integration
-
+    public void exitSupermarket(Supermarket store) {
+        // George Journal Integration
         double sales = 0;
         double cogs = 0;
 
@@ -59,10 +120,14 @@ public class Customer {
             cogs += item2.getAmount() * item2.getType().getMarketPrice();
         }
 
-        Journal.addEntry(new Transaction("Cash", "Sale Income", sales, 1));
-        Journal.addEntry(new Transaction("Cost of Goods Sold", "Merchandise Inventory", cogs, 1));
+        if (sales > 0) {
+            // 1. Add the money to your supermarket's cash balance
+            store.setBalance(store.getBalance() + sales);
 
-        //
+            // 2. Log the accounting entries in George's Journal
+            Journal.addEntry(new Transaction("Cash", "Sale Income", sales, 1));
+            Journal.addEntry(new Transaction("Cost of Goods Sold", "Merchandise Inventory", cogs, 1));
+        }
 
         System.out.println(name + " left Supermarket");
     }
@@ -93,10 +158,38 @@ public class Customer {
         // This effects the rating
     }
 
-    public void pay() {
-        // Add transaction
+    public void pay(ArrayList<Item> shelves, Supermarket store) {
+        for (Item.Type wantedType : wishlist) {
+            for (Item shelf : shelves) {
+                // Find a shelf with the wanted item that isn't empty
+                if (!shelf.isEmpty() && shelf.getType() == wantedType) {
+                    double price = Supermarket.getSellPrice(wantedType);
+                    double chance = demand(wantedType, store);
 
+                    // Check if customer can afford it and accepts the price
+                    if (budgetLeft >= price && Math.random() * 100 < chance) {
+                        shelf.changeAmount(-1); // Removes 1 item from your store shelf
+                        budgetLeft -= price;    // Deducts from customer's wallet
+
+                        // Adds 1 item to the customer's cart ('bought')
+                        boolean alreadyInCart = false;
+                        for (Item item : bought) {
+                            if (item.getType() == wantedType) {
+                                item.changeAmount(1);
+                                alreadyInCart = true;
+                                break;
+                            }
+                        }
+                        if (!alreadyInCart) {
+                            bought.add(new Item(wantedType, 1));
+                        }
+                    }
+                    break; // Stop looking for this item once found
+                }
+            }
+        }
     }
+
     public double demand(Item.Type type, Supermarket store) {
         double ratio = Supermarket.getSellPrice(type) / type.getMarketPrice();
 
