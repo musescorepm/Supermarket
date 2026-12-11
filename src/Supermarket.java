@@ -1,5 +1,6 @@
 import tool.Console;
 import tool.Log;
+import tool.Text;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -8,8 +9,9 @@ public class Supermarket {
     private static final int INIT_SHELVES = 3;
     public static final int SHELF_CAPACITY = 20;
 
-    private double debt = 50_000.;
-    private double balance = 0.;
+    private ArrayList<String> messages;
+    private Journal journal;
+    private double balance = -50_000.;
     private double rating = 3.;
     private double cleanliness = 100;  // 0-100
     private int popularity = 0;
@@ -17,15 +19,18 @@ public class Supermarket {
     private final EnumMap<Item.Type, Integer> stock = new EnumMap<>(Item.Type.class);
     private final EnumMap<Item.Type, Double> sellPrice = new EnumMap<>(Item.Type.class);
 
-    public Supermarket() {
+
+    public Supermarket(Journal journal, ArrayList<String> messages) {
         for (int i = 0; i < INIT_SHELVES; i++) newShelf();
         for (Item.Type type : Item.Type.values()) {
             sellPrice.put(type, type.getMarketPrice());
         }
+        this.journal = journal;
+        this.messages = messages;
     }
 
-    public Supermarket(double rating, int cleanliness) {
-        this();
+    public Supermarket(double rating, int cleanliness, Journal journal, ArrayList<String> messages) {
+        this(journal, messages);
         this.rating = rating;
         this.cleanliness = cleanliness;
     }
@@ -34,11 +39,6 @@ public class Supermarket {
     public double getBalance() {
         return balance;
     }
-
-    public double getDebt() {
-        return debt;
-    }
-
 
     public double getRating() {
         return rating;
@@ -80,10 +80,15 @@ public class Supermarket {
             return false;
         }
         balance -= item.getType().getMarketPrice() * item.getAmount();
+        // Journal integration
+
+        journal.addEntry(new Transaction(Text.capitalize(item.getType().toString().toLowerCase()), "Cash", item.getType().getMarketPrice() * item.getAmount(), 1));
+
+        //
         return true;
     }
 
-    public boolean addStock(Item item) {
+    private boolean addStock(Item item) {
         long total = (long) getStock(item.getType()) + item.getAmount();
         stock.put(item.getType(), (int) total);
         return true;
@@ -214,6 +219,4 @@ public class Supermarket {
             }
         }
     }
-
-
 }

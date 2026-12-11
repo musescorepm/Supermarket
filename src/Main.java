@@ -6,11 +6,11 @@ public class Main {
     private String name;
     private int day = 0;
 
+    private ArrayList<String> messages = new ArrayList<>();
     private Journal journal = new Journal();
-    private Supermarket supermarket = new Supermarket();
+    private Supermarket supermarket = new Supermarket(journal, messages);
     private final Hiring hiring = new Hiring();
     private final Information information = new Information(journal);
-    private ArrayList<String> messages = new ArrayList<>();
 
     private void introduction() {
         Log.println("You have a supermarket with 50'000 in debt");
@@ -38,8 +38,7 @@ public class Main {
             Log.println("Welcome to " + name + "'s supermarket!");
             Log.println();
 
-            Log.green("Cash: $" + String.format("%.2f", supermarket.getBalance()));
-            Log.green("Debt: $" + String.format("%.2f", supermarket.getDebt()));
+            Log.green("Money: $" + String.format("%.2f", supermarket.getBalance()));
             Log.println("Day: " + day);
             Log.yellow("Rating: " + String.format("%.1f", supermarket.getRating()));
             Log.println();

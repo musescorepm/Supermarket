@@ -1,3 +1,5 @@
+import tool.Text;
+
 public class Transaction {
     private String debit;
     private String credit;

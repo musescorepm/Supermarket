@@ -1,4 +1,4 @@
-import tool.Log;
+import tool.Text;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -6,19 +6,20 @@ import java.util.LinkedHashMap;
 public class Journal {
     private ArrayList<Transaction> journal = new ArrayList<>();
 
-    public Journal() {}
+    public Journal() {
+    }
 
     public void addEntry(Transaction t) {
         journal.add(t);
     }
 
     public void printJournal() {
-        Log.println("| Date |          Accounts          |   Debits  |  Credits  |");
-        Log.println("|      |                            |           |           |");
+        System.out.println("| Date |          Accounts          |   Debits  |  Credits  |");
+        System.out.println("|      |                            |           |           |");
         for (Transaction t: journal) {
             if (t != null) {
-                Log.println(t.printEntry());
-                Log.println("|      |                            |           |           |");
+                System.out.println(t.printEntry());
+                System.out.println("|      |                            |           |           |");
             }
         }
     }
@@ -69,9 +70,9 @@ public class Journal {
             }
         }
 
-        Log.println("                Balance Sheet");
+        System.out.println("                Balance Sheet");
 
-        Log.println("ASSETS");
+        System.out.println("ASSETS");
 
         double sumCredits=0, sumDebits=0;
         double[] debits = {cash, ar, mi, supplies, building, land, equipment};
@@ -82,27 +83,27 @@ public class Journal {
         for (int i = 0; i < 7; i++) {
             sumDebits += debits[i];
             if (debits[i]!=0) {
-                Log.println(Text.padSpaces(nameDebits[i], 24, true) + "   " + Text.padSpaces(String.valueOf(debits[i]),9, false));
+                System.out.println(Text.padSpaces(nameDebits[i], 24, true) + "   " + Text.padSpaces(String.valueOf(debits[i]),9, false));
             }
         }
 
-        Log.println("                           _________ ");
-        Log.println("Total Assets                         "+Text.padSpaces(String.valueOf(sumDebits), 9, false));
-        Log.println("LIABILITIES");
+        System.out.println("                           _________ ");
+        System.out.println("Total Assets                         "+Text.padSpaces(String.valueOf(sumDebits), 9, false));
+        System.out.println("LIABILITIES");
 
         for (int i = 0; i < 3; i++) {
             sumCredits += credits[i];
             if (credits[i]!=0) {
-                Log.println(Text.padSpaces(nameCredits[i], 24, true) + "   " + Text.padSpaces(String.valueOf(credits[i]),9, false));
+                System.out.println(Text.padSpaces(nameCredits[i], 24, true) + "   " + Text.padSpaces(String.valueOf(credits[i]),9, false));
             }
         }
 
-        Log.println("                           _________ ");
-        Log.println("Total Liabilities                    "+Text.padSpaces(String.valueOf(sumCredits), 9, false));
-        Log.println("OWNER'S EQUITY");
-        Log.println("Your Name, Capital                   "+Text.padSpaces(String.valueOf(sumDebits-sumCredits), 9, false));
-        Log.println("                                     _________");
-        Log.println("Total Liabilities & Owner's Equity   "+Text.padSpaces(String.valueOf(sumDebits), 9, false));
+        System.out.println("                           _________ ");
+        System.out.println("Total Liabilities                    "+Text.padSpaces(String.valueOf(sumCredits), 9, false));
+        System.out.println("OWNER'S EQUITY");
+        System.out.println("Your Name, Capital                   "+Text.padSpaces(String.valueOf(sumDebits-sumCredits), 9, false));
+        System.out.println("                                     _________");
+        System.out.println("Total Liabilities & Owner's Equity   "+Text.padSpaces(String.valueOf(sumDebits), 9, false));
     }
 
     public void printIncomeStatement() {
@@ -157,31 +158,31 @@ public class Journal {
 
         double totalRev=0, totalExp=0;
 
-        Log.println("                Income Statement");
+        System.out.println("                Income Statement");
 
-        Log.println("REVENUE");
+        System.out.println("REVENUE");
         for (String s: incomes.keySet()) {
             totalRev += incomes.get(s);
-            Log.println(Text.padSpaces(Text.capitalize(s), 24, true) + "   " + Text.padSpaces(String.valueOf(incomes.get(s)),9, false));
+            System.out.println(Text.padSpaces(Text.capitalize(s), 24, true) + "   " + Text.padSpaces(String.valueOf(incomes.get(s)),9, false));
         }
-        Log.println("                           _________ ");
-        Log.println("Total Revenues                       "+Text.padSpaces(String.valueOf(totalRev), 9, false));
+        System.out.println("                           _________ ");
+        System.out.println("Total Revenues                       "+Text.padSpaces(String.valueOf(totalRev), 9, false));
 
-        Log.println("\nEXPENSE");
+        System.out.println("\nEXPENSE");
         for (String s: expenses.keySet()) {
             totalExp += expenses.get(s);
-            Log.println(Text.padSpaces(Text.capitalize(s), 24, true) + "   " + Text.padSpaces(String.valueOf(expenses.get(s)),9, false));
+            System.out.println(Text.padSpaces(Text.capitalize(s), 24, true) + "   " + Text.padSpaces(String.valueOf(expenses.get(s)),9, false));
         }
-        Log.println("                           _________ ");
-        Log.println("Total Expenses                       "+Text.padSpaces(String.valueOf(totalExp), 9, false));
-        Log.println("                                     _________");
+        System.out.println("                           _________ ");
+        System.out.println("Total Expenses                       "+Text.padSpaces(String.valueOf(totalExp), 9, false));
+        System.out.println("                                     _________");
 
         if (totalRev >= totalExp) {
-            Log.print("Net Income                           ");
+            System.out.print("Net Income                           ");
         } else {
-            Log.print("Net Loss                             ");
+            System.out.print("Net Loss                             ");
         }
-        Log.println(Text.padSpaces(String.valueOf(totalRev-totalExp), 9, false));
+        System.out.println(Text.padSpaces(String.valueOf(totalRev-totalExp), 9, false));
 
     }
 }
