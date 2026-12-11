@@ -31,26 +31,6 @@ public class Main {
         name = Console.readName();
     }
 
-    private void startDayTimer() {
-        Thread dayThread = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                while (true) {
-                    try {
-                        // 6-minute timer in the background
-                        Thread.sleep(360000);
-                        day++;
-                        messages.add("Day " + day + " has passed!");
-                    } catch (InterruptedException e) {
-                        break;
-                    }
-                }
-            }
-        });
-        dayThread.setDaemon(true);
-        dayThread.start();
-    }
-
     private void mainMenu() {
         while (true) {
             Log.clear();
@@ -106,7 +86,6 @@ public class Main {
     private Main() {
         introduction();
         promptName();
-        startDayTimer(); // Starts the 6-minute clock once in the background
         mainMenu();
     }
 
