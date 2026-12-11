@@ -27,12 +27,10 @@ public class Supermarket {
         this.rating = rating;
         this.cleanliness = cleanliness;
     }
-    
 
     public double getBalance() {
         return balance;
     }
-
 
     public double getRating() {
         return rating;
@@ -79,17 +77,13 @@ public class Supermarket {
 
     public boolean addStock(Item item) {
         long total = (long) getStock(item.getType()) + item.getAmount();
+        if (total < 0) return false;
         stock.put(item.getType(), (int) total);
         return true;
     }
 
     public void newShelf() { // ADDS A NEW SHELF TO THE SUPERMARKET
         shelves.add(new Item());
-    }
-
-    public void buyShelf() {
-        // TODO: This should be called in Upgrades!
-        newShelf();
     }
 
     public boolean fillShelf(int shelfIndex, Item.Type type, int quantity) { // FILLS A SHELF WITH A SPECIFIC ITEM TYPE AND QUANTITY
@@ -106,11 +100,24 @@ public class Supermarket {
     }
 
     public boolean emptyShelf(int shelfIndex) {
-        if (shelfIndex < 0 || shelfIndex >= shelves.size()) return false;
         Item shelf = shelves.get(shelfIndex);
         if (shelf.isEmpty() || !addStock(shelf)) return false;
         shelves.set(shelfIndex, new Item());
         return true;
+    }
+
+    // Return null if fail
+    public Item takeFromShelf(int shelfIndex, int amount) {
+        Item shelf = shelves.get(shelfIndex);
+        if (shelf.isEmpty() || shelf.getAmount() < amount) return null;
+        shelf.changeAmount(-amount);
+        return new Item(shelf.getType(), amount);
+    }
+
+    // Return null if fail
+    public Item takeAllFromShelf(int shelfIndex) {
+        Item shelf = shelves.get(shelfIndex);
+        return takeFromShelf(shelfIndex, shelf.getAmount());
     }
 
     private Item.Type chooseProduct() {
@@ -146,7 +153,7 @@ public class Supermarket {
             Log.println("4. View shelves");
             Log.println("5. Fill shelf");
             Log.println("6. Empty shelf into stock");
-            Log.println("7. Buy Shelfs");
+            Log.println("7. Buy Shelf");
             Log.println("0. Back");
             Log.println();
 
@@ -215,13 +222,10 @@ public class Supermarket {
                     Log.println("Cost: $10,000");
                     Log.print("Are you sure you want to buy a shelf? (y/n): ");
                     if (Console.nextLine().equalsIgnoreCase("y")) {
-                        if (balance >= 10_000) {
-                            balance -= 10_000;
-                            buyShelf();
-                            Log.println("Added a shelf.");
-                        } else {
-                            Log.println("Not enough money to buy a shelf.");
-                        }
+                        balance -= 10_000;
+                        newShelf();
+                        Log.println("Added a shelf.");
+                        Log.println("You have " + countShelves() + " shelves now.");
                     } else {
                         Log.println("Cancelled.");
                     }

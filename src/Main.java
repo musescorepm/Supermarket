@@ -29,12 +29,18 @@ public class Main {
 
     private void promptName() {
         Log.println("Name of your Supermarket?");
-        name = Console.readName();
+        String name;
+        while ((name = Console.readName()) == null) {
+            Log.red("Invalid name! A name must be 3-10 characters. " +
+                    "It must starts with a letter, and contains only letters, digits, and underscores.");
+        }
+        this.name = name;
     }
 
     private void mainMenu() {
         while (true) {
             Log.clear();
+            endgame();  // Check if the game ends
 
             Log.println("Welcome to " + name + "'s supermarket!");
             Log.println();
@@ -120,7 +126,7 @@ public class Main {
             Console.pass();
             System.exit(0);
         }
-        if (supermarket.getBalance() < 100000) {
+        if (supermarket.getBalance() < -100000) {
             Log.clear();
             Log.red("Game Over! You have lost the game!");
             Log.println("You have a negative balance of $" + String.format("%.2f", supermarket.getBalance()));

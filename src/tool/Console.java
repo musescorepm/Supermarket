@@ -16,9 +16,13 @@ public final class Console {
         nextLine();
     }
 
+    // Length 3-10, starting with a letter, only contains letters, digits, or underscores
     public static String readName() {
-        // TODO: Reject invalid names
-        return console.nextLine().trim();
+        String name = console.nextLine().trim();
+        if (!name.matches("^[A-Za-z][A-Za-z0-9_]{2,9}$")) {
+            return null;
+        }
+        return name;
     }
 
     public static int readChoice() {
