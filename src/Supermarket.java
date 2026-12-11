@@ -13,7 +13,7 @@ public class Supermarket {
     private int popularity = 0;
     private final ArrayList<Item> shelves = new ArrayList<>();
     private final EnumMap<Item.Type, Integer> stock = new EnumMap<>(Item.Type.class);
-    private final EnumMap<Item.Type, Double> sellPrice = new EnumMap<>(Item.Type.class);
+    private static final EnumMap<Item.Type, Double> sellPrice = new EnumMap<>(Item.Type.class);
 
     public Supermarket() {
         for (int i = 0; i < INIT_SHELVES; i++) newShelf();
@@ -65,7 +65,7 @@ public class Supermarket {
         sellPrice.put(type, price);
     }
 
-    public double getSellPrice(Item.Type type) {
+    public static double getSellPrice(Item.Type type) {
         return sellPrice.get(type);
     }
 

@@ -49,6 +49,21 @@ public class Customer {
     }
 
     public void exitSupermarket() {
+        // Journal integration
+
+        double sales = 0;
+        double cogs = 0;
+
+        for (Item item2 : bought) {
+            sales += item2.getAmount() * Supermarket.getSellPrice(item2.getType());
+            cogs += item2.getAmount() * item2.getType().getMarketPrice();
+        }
+
+        Journal.addEntry(new Transaction("Cash", "Sale Income", sales, 1));
+        Journal.addEntry(new Transaction("Cost of Goods Sold", "Merchandise Inventory", cogs, 1));
+
+        //
+
         System.out.println(name + " left Supermarket");
     }
 
@@ -83,7 +98,7 @@ public class Customer {
 
     }
     public double demand(Item.Type type, Supermarket store) {
-        double ratio = store.getSellPrice(type) / type.getMarketPrice();
+        double ratio = Supermarket.getSellPrice(type) / type.getMarketPrice();
 
         if (ratio <= 1) {
             return 100;
