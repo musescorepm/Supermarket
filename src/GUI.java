@@ -1,6 +1,5 @@
-import javax.swing.*;
 import java.awt.*;
-import javax.swing.ImageIcon;
+import javax.swing.*;
 
 
 public class GUI extends JFrame {
@@ -31,3 +30,5 @@ public class GUI extends JFrame {
         return panel;
     }
 }
+
+// TIM IF YOU ARE READING THIS, THIS IS A GENERAL GUI FRAME

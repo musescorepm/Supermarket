@@ -7,7 +7,7 @@ public class Supermarket {
     private static final int INIT_SHELVES = 3;
     public static final int SHELF_CAPACITY = 20;
 
-    private double balance = 50_000;
+    private double balance = -50_000;
     private double rating = 3.;
     private double cleanliness = 100;  // 0-100
     private int popularity = 0;
