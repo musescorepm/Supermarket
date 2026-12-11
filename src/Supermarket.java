@@ -1,15 +1,13 @@
-import tool.Console;
-import tool.Log;
-
 import java.util.ArrayList;
 import java.util.EnumMap;
+import tool.Console;
+import tool.Log;
 
 public class Supermarket {
     private static final int INIT_SHELVES = 3;
     public static final int SHELF_CAPACITY = 20;
 
-    private double debt = 50_000.;
-    private double balance = 0.;
+    private double balance = 50_000;
     private double rating = 3.;
     private double cleanliness = 100;  // 0-100
     private int popularity = 0;
@@ -33,10 +31,6 @@ public class Supermarket {
 
     public double getBalance() {
         return balance;
-    }
-
-    public double getDebt() {
-        return debt;
     }
 
 
@@ -89,7 +83,7 @@ public class Supermarket {
         return true;
     }
 
-    public void newShelf() {
+    public void newShelf() { // ADDS A NEW SHELF TO THE SUPERMARKET
         shelves.add(new Item());
     }
 
@@ -98,7 +92,7 @@ public class Supermarket {
         newShelf();
     }
 
-    public boolean fillShelf(int shelfIndex, Item.Type type, int quantity) {
+    public boolean fillShelf(int shelfIndex, Item.Type type, int quantity) { // FILLS A SHELF WITH A SPECIFIC ITEM TYPE AND QUANTITY
         if (shelfIndex < 0 || shelfIndex >= shelves.size() || quantity <= 0
                 || quantity > getStock(type)) return false;
 
@@ -143,6 +137,7 @@ public class Supermarket {
             Log.println("4. View shelves");
             Log.println("5. Fill shelf");
             Log.println("6. Empty shelf into stock");
+            Log.println("7. Buy Shelfs");
             Log.println("0. Back");
             Log.println();
 
@@ -203,8 +198,19 @@ public class Supermarket {
                     Console.pass();
                 }
                 case 7 -> {
-                    buyShelf();
-                    Log.println("Added a shelf.");
+                    Log.println("Cost: $10,000");
+                    Log.print("Are you sure you want to buy a shelf? (y/n): ");
+                    if (Console.nextLine().equalsIgnoreCase("y")) {
+                        if (balance >= 10_000) {
+                            balance -= 10_000;
+                            buyShelf();
+                            Log.println("Added a shelf.");
+                        } else {
+                            Log.println("Not enough money to buy a shelf.");
+                        }
+                    } else {
+                        Log.println("Cancelled.");
+                    }
                     Console.pass();
                 }
                 case 0 -> {
@@ -215,5 +221,7 @@ public class Supermarket {
         }
     }
 
-
+    public void setBalance(double balance) {
+        this.balance = balance;
+    }
 }
