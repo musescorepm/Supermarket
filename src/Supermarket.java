@@ -27,7 +27,6 @@ public class Supermarket {
         this.rating = rating;
         this.cleanliness = cleanliness;
     }
-    
 
     public double getBalance() {
         return balance;
@@ -78,6 +77,7 @@ public class Supermarket {
 
     public boolean addStock(Item item) {
         long total = (long) getStock(item.getType()) + item.getAmount();
+        if (total < 0) return false;
         stock.put(item.getType(), (int) total);
         return true;
     }
@@ -100,11 +100,24 @@ public class Supermarket {
     }
 
     public boolean emptyShelf(int shelfIndex) {
-        if (shelfIndex < 0 || shelfIndex >= shelves.size()) return false;
         Item shelf = shelves.get(shelfIndex);
         if (shelf.isEmpty() || !addStock(shelf)) return false;
         shelves.set(shelfIndex, new Item());
         return true;
+    }
+
+    // Return null if fail
+    public Item takeFromShelf(int shelfIndex, int amount) {
+        Item shelf = shelves.get(shelfIndex);
+        if (shelf.isEmpty() || shelf.getAmount() < amount) return null;
+        shelf.changeAmount(-amount);
+        return new Item(shelf.getType(), amount);
+    }
+
+    // Return null if fail
+    public Item takeAllFromShelf(int shelfIndex) {
+        Item shelf = shelves.get(shelfIndex);
+        return takeFromShelf(shelfIndex, shelf.getAmount());
     }
 
     private Item.Type chooseProduct() {
