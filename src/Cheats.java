@@ -1,8 +1,17 @@
+import java.awt.KeyboardFocusManager;
+import java.awt.KeyEventDispatcher;
+import java.awt.event.KeyEvent;
+
 public class Cheats {
 
     public Supermarket supermarket;
+    String typed = "";
 
-    public void cheatShelves() {
+        public Cheats(Supermarket supermarket) {
+            this.supermarket = supermarket;
+        }
+
+        public void cheatShelves() {            // FILL EVERY SHELF THAT ALREADY AS AN ITEM TO FULL
         for (int i = 0; i <= supermarket.countShelves(); i++) {
             Item item = supermarket.getItem(i);
             if (!item.isEmpty()) {
@@ -12,10 +21,15 @@ public class Cheats {
         }
     }
 
-    public void cheatStock() {
+    public void cheatStock() {                         // ADD 20 OF EVERY TIME TO THE BACKROOM STOCK
         for (Item.Type type : Item.Type.values()) {
             supermarket.addStock(new Item(type, 20));
         }
     }
+    public void cheatMoney() {                        // ADDS $1000 TO YOUR BALANCE
+            supermarket.setBalance(supermarket.getBalance() + 1000);
+    }
+
+
 
 }

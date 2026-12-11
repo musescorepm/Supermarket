@@ -71,6 +71,10 @@ public class Supermarket {
         sellPrice.put(type, price);
     }
 
+    public void setBalance(double balance) {
+        this.balance = balance;
+    }
+
     public double getSellPrice(Item.Type type) {
         return sellPrice.get(type);
     }
