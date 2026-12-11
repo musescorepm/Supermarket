@@ -1,7 +1,3 @@
-import java.awt.KeyboardFocusManager;
-import java.awt.KeyEventDispatcher;
-import java.awt.event.KeyEvent;
-
 public class Cheats {
 
     public Supermarket supermarket;
