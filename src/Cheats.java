@@ -11,7 +11,7 @@ public class Cheats {
             this.supermarket = supermarket;
         }
 
-        public void cheatShelves() {            // FILL EVERY SHELF THAT ALREADY AS AN ITEM TO FULL
+        public void cheatShelves() {            // FILL EVERY SHELF THAT ALREADY HAS AN ITEM TO FULL
         for (int i = 0; i <= supermarket.countShelves(); i++) {
             Item item = supermarket.getItem(i);
             if (!item.isEmpty()) {
@@ -21,7 +21,7 @@ public class Cheats {
         }
     }
 
-    public void cheatStock() {                         // ADD 20 OF EVERY TIME TO THE BACKROOM STOCK
+    public void cheatStock() {                         // ADD 20 OF EVERY ITEM TO THE BACKROOM STOCK
         for (Item.Type type : Item.Type.values()) {
             supermarket.addStock(new Item(type, 20));
         }
@@ -30,6 +30,9 @@ public class Cheats {
             supermarket.setBalance(supermarket.getBalance() + 1000);
     }
 
+    public void addShelf() {
+            supermarket.newShelf();
+    }
 
 
 }
