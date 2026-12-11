@@ -8,9 +8,9 @@ public class Main {
 
     private Journal journal = new Journal();
     private Supermarket supermarket = new Supermarket();
-    private final Hiring hiring = new Hiring();
-    private final Information information = new Information(journal);
-    private Cheats cheating = new Cheats(new Supermarket());
+    private Hiring hiring = new Hiring();
+    private Information information = new Information(journal);
+    private Cheats cheating = new Cheats(supermarket);
     private Announcement announcement = new Announcement();
 
     private void introduction() {
@@ -73,7 +73,8 @@ public class Main {
                     Log.println("Day " + day + " has started.");
                     break;
                 case 6:
-                    cheatMenu();
+                    cheating.openMenu();
+                    break;
                 case 0:
                     System.exit(0);
                     break;
@@ -85,49 +86,6 @@ public class Main {
         }
     }
 
-    private void cheatMenu() {
-        Log.clear();
-        Log.println("Cheat Menu:");
-        Log.println("1. Cheat Shelves");
-        Log.println("2. Cheat Stock");
-        Log.println("3. Cheat Money");
-        Log.println("4. Add Shelf");
-        Log.println("0. Back");
-        Log.println();
-
-        Log.print("Enter your action: ");
-        int choice = Console.readChoice();
-
-        switch (choice) {
-            case 1:
-                cheating.cheatShelves();
-                Log.println("The shelves have been filled.");
-                Console.pass();
-                break;
-            case 2:
-                cheating.cheatStock();
-                Log.println("Stock has been filled.");
-                Console.pass();
-                break;
-            case 3:
-                cheating.cheatMoney();
-                Log.println("$1000 has been added to your balance.");
-                Console.pass();
-                break;
-            case 4:
-                cheating.addShelf();
-                Log.println("A new shelf has been added.");
-                Console.pass();
-                break;
-
-            case 0:
-                return;
-            default:
-                Log.println("Invalid choice");
-                Console.pass();
-                break;
-        }
-    }
     private Main() {
         introduction();
         promptName();

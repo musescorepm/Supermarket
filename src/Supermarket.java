@@ -144,11 +144,16 @@ public class Supermarket {
             Log.print("Enter your action: ");
             switch (Console.readChoice()) {
                 case 1 -> {
+                    boolean anyStock = false;
                     for (Item.Type type : Item.Type.values()) {
-                        if (type != Item.Type.NONE) {
+                        if (type != Item.Type.NONE && getStock(type) > 0) {
                             Log.println(String.format("%s | Backroom: %d | Sell price: $%.2f",
                                     type, getStock(type), getSellPrice(type)));
+                            anyStock = true;
                         }
+                    }
+                    if (!anyStock) {
+                        Log.println("You have no stock yet!");
                     }
                     Console.pass();
                 }
