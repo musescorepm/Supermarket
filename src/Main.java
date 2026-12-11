@@ -11,7 +11,7 @@ public class Main {
     private final Hiring hiring = new Hiring();
     private final Information information = new Information(journal);
     private Cheats cheating = new Cheats(new Supermarket());
-    private ArrayList<String> messages = new ArrayList<>();
+    private Announcement announcement = new Announcement();
 
     private void introduction() {
         Log.println("You have a supermarket with 50'000 in debt");
@@ -57,7 +57,7 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    announcements();
+                    announcement.openMenu();
                     break;
                 case 2:
                     information.openMenu();
@@ -152,20 +152,6 @@ public class Main {
             Console.pass();
             System.exit(0);
         }
-    }
-
-    private void announcements() {
-        Log.println(Log.LIGHT_YELLOW, "List of Messages:");
-
-        if (messages.isEmpty()) {
-            Log.println(Log.LIGHT_RED, "-- No Messages --");
-        } else {
-            for (String message : messages) {
-                Log.println(Log.LIGHT_GREEN, message);
-            }
-        }
-        Log.println(Log.LIGHT_YELLOW, "\n Back?");
-        Console.pass();
     }
 
     public static void main(String[] args) {
