@@ -83,7 +83,7 @@ public class Supermarket {
         return true;
     }
 
-    private boolean addStock(Item item) {
+    public boolean addStock(Item item) {
         long total = (long) getStock(item.getType()) + item.getAmount();
         stock.put(item.getType(), (int) total);
         return true;
