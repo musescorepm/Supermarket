@@ -8,24 +8,39 @@ public class Cheats {
         this.supermarket = supermarket;
     }
 
-    public void cheatShelves() {            // FILL EVERY SHELF THAT ALREADY HAS AN ITEM TO FULL
+    public void cheatShelves() {
         for (int i = 0; i < supermarket.countShelves(); i++) {
-            Item item = supermarket.getItem(i);
-            if (!item.isEmpty()) {
-                int room = Supermarket.SHELF_CAPACITY - item.getAmount();
-                supermarket.fillShelf(i,item.getType(),room);
+            Item shelf = supermarket.getItem(i);
+            int room = Supermarket.SHELF_CAPACITY - shelf.getAmount();
+            if (room == 0) continue;
+
+            Item.Type type = shelf.getType();
+            if (shelf.isEmpty()) {
+                Log.println("Choose a product for empty shelf " + (i + 1) + ".");
+                type = supermarket.chooseProduct();
+                if (type == null) continue;
+            }
+
+            int shortage = room - supermarket.getStock(type);
+            if (shortage > 0) addStock(type, shortage);
+            if (supermarket.fillShelf(i, type, room)) {
+                Log.println("Shelf " + (i + 1) + " filled with " + type + ".");
             }
         }
     }
 
-    public void cheatStock() {                         // ADD 20 OF EVERY ITEM TO THE BACKROOM STOCK
+    private void addStock(Item.Type type, int quantity) {
+        supermarket.addStock(new Item(type, quantity));
+    }
+
+    public void cheatStock() {
         for (Item.Type type : Item.Type.values()) {
-            supermarket.addStock(new Item(type, 20));
+            addStock(type, 20);
         }
     }
 
     public void cheatMoney() {                        // ADDS $1000 TO YOUR BALANCE
-            supermarket.setBalance(supermarket.getBalance() + 1000);
+        supermarket.addCash(1000);
     }
 
     public void addShelf() {

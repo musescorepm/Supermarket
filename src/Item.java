@@ -1,6 +1,5 @@
 public class Item implements Cloneable {
     public enum Type {
-        NONE(0.0),
         CUCUMBER(1.99),
         CARROT(1.50),
         TOMATO(2.99),
@@ -28,44 +27,39 @@ public class Item implements Cloneable {
 
         @Override
         public String toString() {
-            String out;
-            switch (name()) {
-                case "CUCUMBER" -> out = "Cucumber";
-                case "CARROT" -> out = "Carrot";
-                case "TOMATO" -> out = "Tomato";
-                case "POTATO" -> out = "Potato";
-                case "CABBAGE" -> out = "Cabbage";
-                case "PUMPKIN" -> out = "Pumpkin";
-                case "WHEAT" -> out = "Wheat";
-                case "BEET_ROOT" -> out = "Beetroot";
-                case "SUGAR_CANE" -> out = "Sugar Cane";
-                case "APPLE" -> out = "Apple";
-                case "WATERMELON" -> out = "Watermelon";
-                case "ORANGE" -> out = "Orange";
-                case "STRAWBERRY" -> out = "Strawberry";
-                case "BLUEBERRY" -> out = "Blueberry";
-                default -> out = "None";
-            }
-            return out;
+            return switch (this) {
+                case CUCUMBER -> "Cucumber";
+                case CARROT -> "Carrot";
+                case TOMATO -> "Tomato";
+                case POTATO -> "Potato";
+                case CABBAGE -> "Cabbage";
+                case PUMPKIN -> "Pumpkin";
+                case WHEAT -> "Wheat";
+                case BEET_ROOT -> "Beetroot";
+                case SUGAR_CANE -> "Sugar Cane";
+                case APPLE -> "Apple";
+                case WATERMELON -> "Watermelon";
+                case ORANGE -> "Orange";
+                case STRAWBERRY -> "Strawberry";
+                case BLUEBERRY -> "Blueberry";
+            };
         }
     }
 
-    private Type type;
+    private final Type type;
     private int amount;
 
     Item() {
-        this.type = Type.NONE;
-        this.amount = 0;
+        this(null, 0);
     }
 
     Item(Type type) {
-        this.type = type;
-        this.amount = 0;
+        this(type, 0);
     }
 
     Item(Type type, int amount) {
         this.type = type;
-        this.amount = amount;
+        setAmount(amount);
     }
 
     public boolean isEmpty() {
@@ -81,12 +75,14 @@ public class Item implements Cloneable {
     }
 
     public void setAmount(int amount) {
+        if (amount < 0 || (amount > 0 && type == null)) {
+            throw new IllegalArgumentException();
+        }
         this.amount = amount;
     }
 
     public int changeAmount(int d) {
-        amount += d;
-        assert amount >= 0;
+        setAmount(amount + d);
         return amount;
     }
 

@@ -3,21 +3,19 @@ import tool.Log;
 
 public class Main {
     private String name;
-    private int day = 0;
 
     private Supermarket supermarket = new Supermarket();
     private Hiring hiring = new Hiring();
-    private Announcement announcement = new Announcement();
-    private Journal journal = new Journal(announcement);
-    private Information information = new Information(journal);
+    private Information information = new Information(supermarket.getJournal());
     private Cheats cheating = new Cheats(supermarket);
-    
-    private boolean onceActivate = true;
+    private Announcement announcement = new Announcement();
+
+    private boolean urgementMessageActived = false;
 
     private void introduction() {
         Log.clear();
-        
-        Log.println(Log.LIGHT_RED, "You have a supermarket with $50,000 in debt.");
+
+        Log.println(Log.LIGHT_YELLOW, "You have a supermarket with $50,000 in debt.");
         Console.pass();
         Log.clear();
 
@@ -25,20 +23,24 @@ public class Main {
         Console.pass();
         Log.clear();
 
-        Log.println(Log.CYAN, "Customers will arrive to your store in 1 day.");
+        Log.println(Log.LIGHT_YELLOW, "Customers will arrive to your store in 1 day.");
+        Console.pass();
+        Log.clear();
+
+        Log.println(Log.LIGHT_YELLOW, "Buy stock and fill your shelves before opening.");
         Console.pass();
         Log.clear();
     }
 
     private void promptName() {
-        Log.print(Log.CYAN, "Name of your Supermarket? ");
+        Log.println("Name of your Supermarket?");
         String name;
         while ((name = Console.readName()) == null) {
             Log.red("Invalid name! A name must be 3-10 characters. " +
                     "It must start with a letter, and contains only letters, digits, and underscores.");
         }
         this.name = name;
-        announcement.addMessage(new Message(day, "Tim", "message", "Welcome", 
+        announcement.addMessage(new Message(day, "Tim", "message", "Welcome",
             "Welcome to Supermarket simulator, where you try to pay off your 50 000 dollar debt, and become rich."));
     }
 
@@ -76,14 +78,14 @@ public class Main {
             Log.println(Log.LIGHT_GRAY, "0. Exit");
             Log.println();
 
-            Log.print(Log.CYAN, "Enter your action: ");
+            Log.println("Enter your action: ");
             int choice = Console.readChoice();
 
-            if (supermarket.getBalance() < -80000 && onceActivate) {
-                announcement.addMessage(new Message(day, "System", "Urgent", "Debt", 
+            if (supermarket.getBalance() < -80000 && !urgementMessageActived) {
+                announcement.addMessage(new Message(day, "System", "Urgent", "Debt",
                     "You are going to go bankrupt if you exceed debt of 100 000 dollars!"));
 
-                onceActivate = !onceActivate;
+                urgementMessageActived = true;
             }
 
             switch (choice) {
@@ -100,10 +102,7 @@ public class Main {
                     supermarket.openMenu();
                     break;
                 case 5:
-                    day++;
-                    Log.println();
-                    Log.println(Log.CYAN, "--- Day " + day + " has started ---");
-                    simulateDay();
+                    new Opening(supermarket).run();
                     Console.pass();
                     break;
                 case 6:
@@ -113,22 +112,10 @@ public class Main {
                     System.exit(0);
                     break;
                 default:
-                    Log.println(Log.LIGHT_RED, "Invalid choice");
+                    Log.println(Log.RED, "Invalid choice");
                     Console.pass();
                     break;
             }
-            endgame();
-        }
-    }
-
-    private void simulateDay() {
-        int customerCount = 5;
-        for (int i = 1; i <= customerCount; i++) {
-            Customer c = new Customer(Customer.Type.GENERAL, "Customer #" + i, 100.0);
-            c.enterSupermarket();                           // CUSTOMER ENTER SUPERMARKET
-            c.pay(supermarket.getShelves(), supermarket); // CUSTOMER PAY
-            supermarket.updateRating(c.getSatisfaction(announcement, day)); // CUSTOMER GIVE RATING
-            c.exitSupermarket(supermarket); // CUSTOMER LEAVE SUPERMARKET
         }
     }
 
@@ -151,7 +138,7 @@ public class Main {
             Log.clear();
             Log.println(Log.LIGHT_RED, "=== GAME OVER! YOU HAVE LOST THE GAME! ===");
             Log.println(Log.RED, "You exceeded the debt limit with a balance of $" + String.format("%.2f", supermarket.getBalance()));
-            Log.println(Log.LIGHT_GRAY, "Thank you for playing!");
+            Log.println(Log.CYAN, "Thank you for playing!");
             Console.pass();
             System.exit(0);
         }

@@ -34,10 +34,10 @@ public class Transaction {
         String out = "| ";
         out += Text.padSpaces(String.valueOf(date), 4, false) + " | ";
         out += Text.padSpaces(debit, 26, true) + " | ";
-        out += Text.padSpaces(String.valueOf(size), 9, false) + " |           |\n";
+        out += Text.padSpaces(String.format("%.2f", size), 9, false) + " |           |\n";
         out += "|      | ";
         out += "    " + Text.padSpaces(credit, 22, true) + " |           | ";
-        out += Text.padSpaces(String.valueOf(size), 9, false) + " | ";
+        out += Text.padSpaces(String.format("%.2f", size), 9, false) + " | ";
         return out;
     }
 
