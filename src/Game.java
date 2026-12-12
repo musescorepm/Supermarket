@@ -1,0 +1,61 @@
+import javax.swing.*;
+import java.awt.*;
+
+public class Game {
+    private final Art art = new Art();
+    private final Supermarket supermarket = new Supermarket();
+    private final MessagesUI messages = new MessagesUI(supermarket.getAnnouncements());
+    private final FinanceUI finance = new FinanceUI(supermarket.getJournal());
+    private final HiringUI hiring = new HiringUI(new Hiring());
+    private final CardLayout stages = new CardLayout();
+    private final JPanel screens = new JPanel(stages);
+    private final TitlePanel title = new TitlePanel(art, this::startGame);
+    private final StorePanel store = new StorePanel(art, supermarket, this);
+
+    Game() {
+        screens.add(title, "title");
+        screens.add(new StoryPanel(art, supermarket, this::enterStore), "story");
+        screens.add(store, "store");
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new Game().showWindow());
+    }
+
+    private void showWindow() {
+        JFrame frame = new JFrame("Supermarket");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setIconImage(art.leaf.getImage());
+        frame.setContentPane(screens);
+        frame.setMinimumSize(new Dimension(920, 620));
+        frame.setSize(1280, 800);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+        title.focusName();
+    }
+
+    private void startGame(String name) {
+        supermarket.setName(name);
+        stages.show(screens, "story");
+    }
+
+    private void enterStore() {
+        stages.show(screens, "store");
+    }
+
+    void showMessages() {
+        messages.open(store, art);
+    }
+
+    void showFinance() {
+        finance.open(store, art);
+    }
+
+    void showHiring() {
+        hiring.open(store, art);
+    }
+
+    void openSupermarket() {
+        // TODO
+    }
+}

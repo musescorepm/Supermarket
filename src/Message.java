@@ -8,7 +8,7 @@ public class Message {
     private String context;
     private boolean isRead;
 
-    Message(int day, String from, String type, String title, String context) {
+    public Message(int day, String from, String type, String title, String context) {
         this.day = day;
         this.from = from;
         this.type = type;
