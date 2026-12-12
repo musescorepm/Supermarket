@@ -51,6 +51,7 @@ public class  Announcement {
             Log.option(2, "Unread messages");
             Log.option(3, "All messages");
             Log.option(0, "Back");
+            Log.println();
 
             Log.prompt("Enter your action: ");
 
