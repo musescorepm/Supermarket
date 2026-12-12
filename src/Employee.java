@@ -5,8 +5,7 @@ public class Employee {
         CASHIER("Cashier"),
         SECURITY("Security"),
         RESTOCKER("Restocker"),
-        CLEANER("Cleaner"),
-        FARMER("Farmer");
+        CLEANER("Cleaner");
 
         private final String displayName;
 

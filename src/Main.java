@@ -8,7 +8,7 @@ public class Main {
     private Hiring hiring = new Hiring();
     private Information information = new Information(supermarket.getJournal());
     private Cheats cheating = new Cheats(supermarket);
-    private Announcement announcement = new Announcement();
+    private final Announcement announcement = supermarket.getAnnouncements();
 
     private boolean urgentMessageActivated = false;
 
@@ -61,6 +61,12 @@ public class Main {
                 Log.println(Log.LIGHT_GREEN, cashText);
             }
 
+            Log.println("Day " + supermarket.getDay() + " | Week " + ((supermarket.getDay() - 1) / 7 + 1));
+            Log.println("Rating %s | Popularity %s".formatted(
+                    Log.color(Log.LIGHT_YELLOW, "%.2f/5".formatted(supermarket.getRating())),
+                    Log.color(Log.CYAN, supermarket.getPopularity() + "/100")));
+            Log.println();
+
             int unread = announcement.countUnreadMessages();
             String badge = unread > 0 ? Log.color(Log.LIGHT_YELLOW, " (" + unread + " NEW!)") : "";
             Log.option(1, "Announcements" + badge);
@@ -96,8 +102,6 @@ public class Main {
                     break;
                 case 5:
                     new Opening(supermarket).run();
-                    checkPriceHints();
-                    Console.pass();
                     break;
                 case 6:
                     cheating.openMenu();
@@ -135,13 +139,6 @@ public class Main {
             Log.println(Log.CYAN, "Thank you for playing!");
             Console.pass();
             System.exit(0);
-        }
-    }
-    public void checkPriceHints() {
-        for (Item.Type type : Item.Type.values()) {
-            if (supermarket.getPriceSkips(type) >= 5) {
-                announcement.addMessage(new Message(supermarket.getDay(),"Aiden","Hint","Too Expensive", "Customers keep on walking past " + type + ". Maybe consider lowering the price~~"));
-            }
         }
     }
 

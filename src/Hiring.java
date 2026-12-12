@@ -8,13 +8,10 @@ public class Hiring {
             new Employee("Andy", Employee.Type.CASHIER, 90, 2),
             new Employee("Andy2", Employee.Type.RESTOCKER, 95, 3),
             new Employee("Andy3", Employee.Type.CLEANER, 105, 4),
-            new Employee("Andy4", Employee.Type.SECURITY, 115, 4),
-            new Employee("Andy5", Employee.Type.FARMER, 125, 5),
             new Employee("Andy6", Employee.Type.CASHIER, 135, 6),
             new Employee("Andy7", Employee.Type.RESTOCKER, 145, 6),
             new Employee("Andy8", Employee.Type.CLEANER, 155, 7),
             new Employee("Andy9", Employee.Type.SECURITY, 170, 8),
-            new Employee("David", Employee.Type.FARMER, 185, 8),
             new Employee("George", Employee.Type.RESTOCKER, 200, 9),
             new Employee("Tim", Employee.Type.CASHIER, 225, 10)
     ));

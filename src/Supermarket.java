@@ -5,8 +5,13 @@ import tool.Log;
 
 public class Supermarket {
     private static final int INIT_SHELVES = 3;
+    public static final int MAX_SHELVES = 40;
     public static final int SHELF_CAPACITY = 20;
+    private static final double WEEKLY_TAX_RATE = 0.10;
 
+    private final Announcement announcements = new Announcement();
+    private int purchasedShelves;
+    private double weeklyProfit;
     private int day = 1;
     private double balance = -50_000.0;
     private double rating = 3.;
@@ -49,12 +54,41 @@ public class Supermarket {
         journal.addEntry(new Transaction("Cash", "Capital", dollars, day));
     }
 
+    public Announcement getAnnouncements() {
+        return announcements;
+    }
+
     public void nextDay() {
+        for (var entry : priceSkips.entrySet()) {
+            // To Aiden: I suggest using a skip percentage instead of an absolute amount
+            if (entry.getValue() >= 5) {
+                announcements.addMessage(new Message(day, "Aiden", "Hint", "Price check: " + entry.getKey(),
+                        "%d shoppers passed on %s at $%.2f today. Try a lower price.".formatted(
+                                entry.getValue(), entry.getKey(), getSellPrice(entry.getKey()))));
+            }
+        }
+        priceSkips.clear();
+        if (day % 7 == 0) collectWeeklyTax();
         day++;
+    }
+
+    private void collectWeeklyTax() {
+        double tax = Math.round(Math.max(0, weeklyProfit) * WEEKLY_TAX_RATE * 100) / 100.0;
+        if (tax > 0) {
+            balance -= tax;
+            journal.addEntry(new Transaction("Income Tax Expense", "Cash", tax, day));
+        }
+        String notice = "Days %d-%d: sales less cost of goods sold came to $%.2f. ".formatted(
+                day - 6, day, weeklyProfit)
+                + "Tax on profit: %.0f%%. Amount collected: $%.2f.".formatted(WEEKLY_TAX_RATE * 100, tax);
+        announcements.addMessage(new Message(day, "IRS", "Tax", "Week " + day / 7 + " tax statement", notice));
+        Log.println(Log.LIGHT_YELLOW, "IRS collected $%.2f. See Announcements for details.".formatted(tax));
+        weeklyProfit = 0;
     }
 
     public void checkout(double sales, double cost) {
         balance += sales;
+        weeklyProfit += sales - cost;
         journal.addEntry(new Transaction("Cash", "Sales Income", sales, day));
         journal.addEntry(new Transaction("Cost of Goods Sold", "Merchandise Inventory", cost, day));
     }
@@ -111,8 +145,23 @@ public class Supermarket {
         return true;
     }
 
-    public void newShelf() { // ADDS A NEW SHELF TO THE SUPERMARKET
+    public double nextShelfPrice() {
+        return 5_000 + 2_000.0 * purchasedShelves;
+    }
+
+    public boolean buyShelf() {
+        if (!newShelf()) return false;
+        double price = nextShelfPrice();
+        balance -= price;
+        journal.addEntry(new Transaction("Equipment", "Cash", price, day));
+        purchasedShelves++;
+        return true;
+    }
+
+    public boolean newShelf() {
+        if (countShelves() >= MAX_SHELVES) return false;
         shelves.add(new Item());
+        return true;
     }
 
     public boolean fillShelf(int shelfIndex, Item.Type type, int quantity) { // FILLS A SHELF WITH A SPECIFIC ITEM TYPE AND QUANTITY
@@ -197,11 +246,9 @@ public class Supermarket {
     public void addPriceSkips(Item.Type type) {
         priceSkips.put(type,getPriceSkips(type) + 1);
     }
+
     public int getPriceSkips(Item.Type type) {
         return priceSkips.getOrDefault(type,0);
-    }
-    public void resetPriceSkips(Item.Type type) {
-        priceSkips.put(type,0);
     }
 
     public void openMenu() {
@@ -215,7 +262,7 @@ public class Supermarket {
             Log.option(4, "View shelves");
             Log.option(5, "Fill shelf");
             Log.option(6, "Empty shelf into stock");
-            Log.option(7, "Buy Shelf");
+            Log.option(7, "Buy Shelf (%d/%d)".formatted(countShelves(), MAX_SHELVES));
             Log.option(0, "Back");
             Log.println();
 
@@ -308,12 +355,15 @@ public class Supermarket {
                     Console.pass();
                 }
                 case 7 -> {
-                    Log.println(Log.LIGHT_YELLOW, "Cost: $10,000");
+                    if (countShelves() >= MAX_SHELVES) {
+                        Log.error("Shelf limit reached (" + MAX_SHELVES + ").");
+                        Console.pass();
+                        continue;
+                    }
+                    Log.println(Log.LIGHT_YELLOW, "Cost: $%,.2f".formatted(nextShelfPrice()));
                     Log.prompt("Are you sure you want to buy a shelf? (y/n): ");
                     if (Console.nextLine().equalsIgnoreCase("y")) {
-                        balance = -10_000;
-                        journal.addEntry(new Transaction("Equipment", "Cash", 10_000, day));
-                        newShelf();
+                        buyShelf();
                         Log.success("Added a shelf.");
                         Log.println(Log.CYAN, "You have " + countShelves() + " shelves now.");
                     } else {

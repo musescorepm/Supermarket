@@ -44,7 +44,11 @@ public class Cheats {
     }
 
     public void addShelf() {
-            supermarket.newShelf();
+        if (supermarket.newShelf()) {
+            Log.success("A new shelf has been added.");
+        } else {
+            Log.error("Shelf limit reached (" + Supermarket.MAX_SHELVES + ").");
+        }
     }
 
     public void openMenu() {
@@ -54,7 +58,7 @@ public class Cheats {
             Log.option(1, "Cheat Shelves");
             Log.option(2, "Cheat Stock");
             Log.option(3, "Cheat Money");
-            Log.option(4, "Add Shelf");
+            Log.option(4, "Add Shelf (%d/%d)".formatted(supermarket.countShelves(), Supermarket.MAX_SHELVES));
             Log.option(0, "Back");
             Log.println();
 
@@ -78,7 +82,6 @@ public class Cheats {
                     break;
                 case 4:
                     addShelf();
-                    Log.success("A new shelf has been added.");
                     Console.pass();
                     break;
                 case 0:

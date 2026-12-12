@@ -1,3 +1,4 @@
+import tool.Console;
 import tool.Log;
 
 import java.util.ArrayList;
@@ -53,6 +54,7 @@ final class Opening {
         int count = customerCount();
         long extraTime = (MAX_DURATION_MS - MIN_DURATION_MS) * Math.max(0, count - 7) / (MAX_CUSTOMERS - 7);
         run(count, MIN_DURATION_MS + extraTime);
+        Console.pass();
     }
 
     void run(int count, long durationMillis) {
@@ -66,6 +68,8 @@ final class Opening {
         double revenue = 0;
         int buyers = 0;
         double satisfaction = 0;
+        int reviewsLeft = random.nextInt(1, Math.min(count, 3) + 1);
+        int departuresLeft = count;
         for (Event event : events) {
             long target = Math.round(durationMillis * (event.time() - start) / span);
             long wait = target - (System.nanoTime() - started) / 1_000_000;
@@ -80,7 +84,7 @@ final class Opening {
             Customer customer = event.customer();
             switch (event.action()) {
                 case ENTER -> customer.enter();
-                case SHOP -> customer.shop(store, random);
+                case SHOP -> customer.shop(store);
                 case PAY -> {
                     double paid = customer.pay(store);
                     if (paid > 0) buyers++;
@@ -88,6 +92,11 @@ final class Opening {
                 }
                 case LEAVE -> {
                     customer.leave();
+                    if (random.nextInt(departuresLeft) < reviewsLeft) {
+                        store.getAnnouncements().addMessage(customer.review(store.getDay(), random));
+                        reviewsLeft--;
+                    }
+                    departuresLeft--;
                     satisfaction += customer.getSatisfaction();
                 }
             }
