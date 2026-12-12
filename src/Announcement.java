@@ -34,36 +34,36 @@ public class Announcement {
         }
         return count;
     }
-
+    
     public void openMenu() {
         while (true) {
             Log.println();
-            Log.println("Announcement");
+            Log.println(Log.CYAN, "=== Announcements ===");
 
             int unreadMessages = countUnreadMessages();
             if (unreadMessages > 0) {
-                Log.println("You have "+ unreadMessages + " unread messages!");
-            }
-            else {
-                Log.println("No new message!");
+                Log.println(Log.LIGHT_YELLOW, "You have " + unreadMessages + " unread message(s)!");
+            } else {
+                Log.println(Log.LIGHT_GREEN, "No new messages!");
             }
 
-            Log.println("1. Open next unread");
-            Log.println("2. Unread messages");
-            Log.println("3. All messages");
-            Log.println("0. Back");
+            Log.println(Log.LIGHT_BLUE, "1. Open next unread");
+            Log.println(Log.LIGHT_BLUE, "2. Unread messages");
+            Log.println(Log.LIGHT_BLUE, "3. All messages");
+            Log.println(Log.LIGHT_GRAY, "0. Back");
 
-            Log.print("Enter your action: ");
+            Log.print(Log.CYAN, "Enter your action: ");
 
             switch (Console.readChoice()) {
                 case 1 -> nextUnread();
                 case 2 -> messageSelectionMenu(true);
                 case 3 -> messageSelectionMenu(false);
                 case 0 -> { return; }
-                default -> Log.println("Invalid choice");
+                default -> Log.println(Log.LIGHT_RED, "Invalid choice");
             }
         }
     }
+
 
     private void nextUnread() {
         List<Message> messages = getUnreadMessages();

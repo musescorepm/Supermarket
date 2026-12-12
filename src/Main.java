@@ -15,25 +15,27 @@ public class Main {
     private boolean onceActivate = true;
 
     private void introduction() {
-        Log.println("You have a supermarket with 50'000 in debt");
+        Log.clear();
+        
+        Log.println(Log.LIGHT_RED, "You have a supermarket with $50,000 in debt.");
         Console.pass();
         Log.clear();
 
-        Log.println("Your job is to make your business prosperous");
+        Log.println(Log.LIGHT_YELLOW, "Your job is to make your business prosperous.");
         Console.pass();
         Log.clear();
 
-        Log.println("Customers will arrive to your store in 1 day.");
+        Log.println(Log.CYAN, "Customers will arrive to your store in 1 day.");
         Console.pass();
         Log.clear();
     }
 
     private void promptName() {
-        Log.println("Name of your Supermarket?");
+        Log.print(Log.CYAN, "Name of your Supermarket? ");
         String name;
         while ((name = Console.readName()) == null) {
             Log.red("Invalid name! A name must be 3-10 characters. " +
-                    "It must starts with a letter, and contains only letters, digits, and underscores.");
+                    "It must start with a letter, and contains only letters, digits, and underscores.");
         }
         this.name = name;
         announcement.addMessage(new Message(day, "Tim", "message", "Welcome", 
@@ -45,23 +47,36 @@ public class Main {
             Log.clear();
             endgame();  // Check if the game ends
 
-            Log.println("Welcome to " + name + "'s supermarket!");
+            Log.println(Log.CYAN, "=== Welcome to " + name + "'s Supermarket! ===");
             Log.println();
 
-            Log.green("Cash: $" + String.format("%.2f", supermarket.getBalance()));
-            Log.println("Day: " + day);
-            Log.yellow("Rating: " + String.format("%.1f", supermarket.getRating()));
+            // Dynamic cash colour: Red when in debt, Light Green when positive
+            double balance = supermarket.getBalance();
+            String cashText = "Cash: $" + String.format("%.2f", balance);
+            if (balance < 0) {
+                Log.println(Log.LIGHT_RED, cashText);
+            } else {
+                Log.println(Log.LIGHT_GREEN, cashText);
+            }
+
+            Log.println(Log.LIGHT_BLUE, "Day: " + day);
+            Log.println(Log.LIGHT_YELLOW, "Rating: " + String.format("%.1f", supermarket.getRating()) + " / 5.0");
             Log.println();
 
-            Log.println("1. Announcements");
-            Log.println("2. Information");
-            Log.println("3. Hiring");
-            Log.println("4. Supermarket");
-            Log.println("5. Next Day");
-            Log.println("0. Exit");
+            int unread = announcement.countUnreadMessages();
+            if (unread > 0) {
+                Log.println(Log.LIGHT_YELLOW, "1. Announcements (" + unread + " NEW!)");
+            } else {
+                Log.println(Log.LIGHT_BLUE, "1. Announcements");
+            }
+            Log.println(Log.LIGHT_BLUE, "2. Information");
+            Log.println(Log.LIGHT_BLUE, "3. Hiring");
+            Log.println(Log.LIGHT_BLUE, "4. Supermarket");
+            Log.println(Log.LIGHT_GREEN, "5. Next Day");
+            Log.println(Log.LIGHT_GRAY, "0. Exit");
             Log.println();
 
-            Log.print("Enter your action: ");
+            Log.print(Log.CYAN, "Enter your action: ");
             int choice = Console.readChoice();
 
             if (supermarket.getBalance() < -80000 && onceActivate) {
@@ -69,7 +84,6 @@ public class Main {
                     "You are going to go bankrupt if you exceed debt of 100 000 dollars!"));
 
                 onceActivate = !onceActivate;
-                // Once activate is a 1 time message system that warns the user if they are going to reach -100 000 dollars.
             }
 
             switch (choice) {
@@ -87,7 +101,8 @@ public class Main {
                     break;
                 case 5:
                     day++;
-                    Log.println("Day " + day + " has started.");
+                    Log.println();
+                    Log.println(Log.CYAN, "--- Day " + day + " has started ---");
                     simulateDay();
                     Console.pass();
                     break;
@@ -98,7 +113,7 @@ public class Main {
                     System.exit(0);
                     break;
                 default:
-                    Log.println("Invalid choice");
+                    Log.println(Log.LIGHT_RED, "Invalid choice");
                     Console.pass();
                     break;
             }
@@ -126,17 +141,17 @@ public class Main {
     private void endgame() {
         if (supermarket.getRating() >= 5.0) {
             Log.clear();
-            Log.green("Congratulations! You have won the game!");
-            Log.println("You have achieved a rating of 5.0.");
-            Log.println("Thank you for playing!");
+            Log.println(Log.LIGHT_GREEN, "=== CONGRATULATIONS! YOU HAVE WON THE GAME! ===");
+            Log.println(Log.LIGHT_YELLOW, "You have achieved a rating of 5.0.");
+            Log.println(Log.CYAN, "Thank you for playing!");
             Console.pass();
             System.exit(0);
         }
-        if (supermarket.getBalance() < -100000) { // Also make sure this is negative!
+        if (supermarket.getBalance() < -100000) {
             Log.clear();
-            Log.red("Game Over! You have lost the game!");
-            Log.println("You have a negative balance of $" + String.format("%.2f", supermarket.getBalance()));
-            Log.println("Thank you for playing!");
+            Log.println(Log.LIGHT_RED, "=== GAME OVER! YOU HAVE LOST THE GAME! ===");
+            Log.println(Log.RED, "You exceeded the debt limit with a balance of $" + String.format("%.2f", supermarket.getBalance()));
+            Log.println(Log.LIGHT_GRAY, "Thank you for playing!");
             Console.pass();
             System.exit(0);
         }
@@ -146,4 +161,3 @@ public class Main {
         new Main();
     }
 }
-
