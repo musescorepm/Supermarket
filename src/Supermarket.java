@@ -16,6 +16,7 @@ public class Supermarket {
     private final Journal journal = new Journal();
     private final EnumMap<Item.Type, Integer> stock = new EnumMap<>(Item.Type.class);
     private final EnumMap<Item.Type, Double> sellPrice = new EnumMap<>(Item.Type.class);
+    private final EnumMap<Item.Type, Integer> priceSkips = new EnumMap<>(Item.Type.class);
 
     public Supermarket() {
         journal.addEntry(new Transaction("Opening debt", "Cash", 50_000, 0));
@@ -191,6 +192,16 @@ public class Supermarket {
         double change = (averageSatisfaction - 60) / 100;
         rating = Math.clamp(rating + change * 0.4, 1.0, 5.0);
         popularity = Math.clamp(popularity + (int) Math.round(change * 25), 0, 100);
+    }
+
+    public void addPriceSkips(Item.Type type) {
+        priceSkips.put(type,getPriceSkips(type) + 1);
+    }
+    public int getPriceSkips(Item.Type type) {
+        return priceSkips.getOrDefault(type,0);
+    }
+    public void resetPriceSkips(Item.Type type) {
+        priceSkips.put(type,0);
     }
 
     public void openMenu() {

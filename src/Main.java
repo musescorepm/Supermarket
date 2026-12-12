@@ -96,6 +96,7 @@ public class Main {
                     break;
                 case 5:
                     new Opening(supermarket).run();
+                    checkPriceHints();
                     Console.pass();
                     break;
                 case 6:
@@ -134,6 +135,13 @@ public class Main {
             Log.println(Log.CYAN, "Thank you for playing!");
             Console.pass();
             System.exit(0);
+        }
+    }
+    public void checkPriceHints() {
+        for (Item.Type type : Item.Type.values()) {
+            if (supermarket.getPriceSkips(type) >= 5) {
+                announcement.addMessage(new Message(supermarket.getDay(),"Aiden","Hint","Too Expensive", "Customers keep on walking past " + type + ". Maybe consider lowering the price~~"));
+            }
         }
     }
 

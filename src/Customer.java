@@ -75,11 +75,16 @@ public class Customer {
             if (!store.hasOnShelf(wish)) {
                 Log.println("%s %s %s.".formatted(
                         customerLabel(), Log.color(Log.LIGHT_RED, "couldn't find"), wish));
-            } else if (total > budget || random.nextDouble() < ratio - 1) {
+            } else if (total > budget ) {
+                Log.println("%s %s %s at $%.2f.".formatted(
+                        customerLabel(), Log.color(Log.LIGHT_YELLOW, "passed on"), wish, price));
+            } else if ( random.nextDouble() < ratio - 1) {
+                store.addPriceSkips(wish);
                 Log.println("%s %s %s at $%.2f.".formatted(
                         customerLabel(), Log.color(Log.LIGHT_YELLOW, "passed on"), wish, price));
             } else {
                 // Found item
+                store.resetPriceSkips(wish);
                 store.takeOne(wish);
                 spending = total;
                 cost += wish.getMarketPrice();

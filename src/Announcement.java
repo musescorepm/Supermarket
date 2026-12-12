@@ -4,7 +4,7 @@ import tool.Log;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Announcement {
+public class  Announcement {
     private List<Message> messages = new ArrayList<>();
 
     public Announcement() {}
