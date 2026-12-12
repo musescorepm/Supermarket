@@ -5,7 +5,7 @@ import tool.Log;
 
 public class Supermarket {
     private static final int INIT_SHELVES = 3;
-    public static final int SHELF_CAPACITY = 50;
+    public static final int SHELF_CAPACITY = 20;
 
     private int day;
     private double balance = -50_000.0;
@@ -259,7 +259,6 @@ public class Supermarket {
                     Log.println(Log.CYAN, "--- Store Shelves ---");
                     for (int i = 0; i < countShelves(); i++) {
                         Item item = getItem(i);
-                        Log.println("Shelf " + (i + 1) + ": " + contents);
                         if (item.isEmpty()) {
                             Log.println(Log.LIGHT_RED, "Shelf " + (i + 1) + ": [EMPTY]");
                         } else if (item.getAmount() <= 5) {

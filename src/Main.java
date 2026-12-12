@@ -10,7 +10,7 @@ public class Main {
     private Cheats cheating = new Cheats(supermarket);
     private Announcement announcement = new Announcement();
 
-    private boolean urgementMessageActived = false;
+    private boolean urgentMessageActived = false;
 
     private void introduction() {
         Log.clear();
@@ -40,7 +40,7 @@ public class Main {
                     "It must start with a letter, and contains only letters, digits, and underscores.");
         }
         this.name = name;
-        announcement.addMessage(new Message(day, "Tim", "message", "Welcome",
+        announcement.addMessage(new Message(supermarket.getDay(), "Tim", "message", "Welcome",
             "Welcome to Supermarket simulator, where you try to pay off your 50 000 dollar debt, and become rich."));
     }
 
@@ -52,7 +52,7 @@ public class Main {
             Log.println(Log.CYAN, "=== Welcome to " + name + "'s Supermarket! ===");
             Log.println();
 
-            // Dynamic cash colour: Red when in debt, Light Green when positive
+            // Dynamic cash color: Red when in debt, Light Green when positive
             double balance = supermarket.getBalance();
             String cashText = "Cash: $" + String.format("%.2f", balance);
             if (balance < 0) {
@@ -60,10 +60,6 @@ public class Main {
             } else {
                 Log.println(Log.LIGHT_GREEN, cashText);
             }
-
-            Log.println(Log.LIGHT_BLUE, "Day: " + day);
-            Log.println(Log.LIGHT_YELLOW, "Rating: " + String.format("%.1f", supermarket.getRating()) + " / 5.0");
-            Log.println();
 
             int unread = announcement.countUnreadMessages();
             if (unread > 0) {
@@ -74,18 +70,18 @@ public class Main {
             Log.println(Log.LIGHT_BLUE, "2. Information");
             Log.println(Log.LIGHT_BLUE, "3. Hiring");
             Log.println(Log.LIGHT_BLUE, "4. Supermarket");
-            Log.println(Log.LIGHT_GREEN, "5. Next Day");
+            Log.println(Log.LIGHT_GREEN, "5. Open Supermarket");
             Log.println(Log.LIGHT_GRAY, "0. Exit");
             Log.println();
 
             Log.println("Enter your action: ");
             int choice = Console.readChoice();
 
-            if (supermarket.getBalance() < -80000 && !urgementMessageActived) {
-                announcement.addMessage(new Message(day, "System", "Urgent", "Debt",
+            if (supermarket.getBalance() < -80000 && !urgentMessageActived) {
+                announcement.addMessage(new Message(supermarket.getDay(), "System", "Urgent", "Debt",
                     "You are going to go bankrupt if you exceed debt of 100 000 dollars!"));
 
-                urgementMessageActived = true;
+                urgentMessageActived = true;
             }
 
             switch (choice) {
