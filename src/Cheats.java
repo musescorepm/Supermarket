@@ -35,42 +35,42 @@ public class Cheats {
     public void openMenu() {
         while (true) {
             Log.clear();
-            Log.println("Cheat Menu:");
-            Log.println("1. Cheat Shelves");
-            Log.println("2. Cheat Stock");
-            Log.println("3. Cheat Money");
-            Log.println("4. Add Shelf");
-            Log.println("0. Back");
+            Log.println(Log.PURPLE, "=== Cheat Menu ===");
+            Log.println(Log.LIGHT_PURPLE, "1. Cheat Shelves");
+            Log.println(Log.LIGHT_PURPLE, "2. Cheat Stock");
+            Log.println(Log.LIGHT_YELLOW, "3. Cheat Money");
+            Log.println(Log.LIGHT_PURPLE, "4. Add Shelf");
+            Log.println(Log.LIGHT_GRAY, "0. Back");
             Log.println();
 
-            Log.print("Enter your action: ");
+            Log.print(Log.PURPLE, "Enter your action: ");
             int choice = Console.readChoice();
 
             switch (choice) {
                 case 1:
                     cheatShelves();
-                    Log.println("The shelves have been filled.");
+                    Log.println(Log.LIGHT_GREEN, "The shelves have been filled.");
                     Console.pass();
                     break;
                 case 2:
                     cheatStock();
-                    Log.println("Stock has been filled.");
+                    Log.println(Log.LIGHT_GREEN, "Stock has been filled.");
                     Console.pass();
                     break;
                 case 3:
                     cheatMoney();
-                    Log.println("$1000 has been added to your balance.");
+                    Log.println(Log.LIGHT_YELLOW, "$1000 has been added to your balance.");
                     Console.pass();
                     break;
                 case 4:
                     addShelf();
-                    Log.println("A new shelf has been added.");
+                    Log.println(Log.LIGHT_GREEN, "A new shelf has been added.");
                     Console.pass();
                     break;
                 case 0:
                     return;
                 default:
-                    Log.println("Invalid choice");
+                    Log.println(Log.LIGHT_RED, "Invalid choice");
                     Console.pass();
                     break;
             }

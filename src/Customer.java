@@ -22,6 +22,7 @@ public class Customer {
     private ArrayList<Item> bought;
     private double budgetLeft;
     private double satisfaction;  // 0-100
+    private Announcement announcement = new Announcement();
 
     ArrayList<Item.Type> wishlist = new ArrayList<>();
     Random rand = new Random();
@@ -44,7 +45,7 @@ public class Customer {
         return name;
     }
 
-    public double getSatisfaction() {
+    public double getSatisfaction(Announcement announcement, int day) {
         if (wishlist.isEmpty()) {
             return satisfaction;
         }
@@ -62,8 +63,9 @@ public class Customer {
             }
 
             if (!wasBought) {
-                // Penalty if the item was out of stock or they couldn't afford it
                 currentSatisfaction -= 25.0;
+                announcement.addMessage(new Message(day, name, "Complain", "STOCK",
+                    "A Customer complains that you have run out of " + wantedType + "!"));
             }
 
             // 2. Check if the price is too expensive (1.5x market price)
@@ -71,15 +73,14 @@ public class Customer {
             double actualSellPrice = Supermarket.getSellPrice(wantedType);
 
             if (actualSellPrice <= maxFairPrice) {
-                // Fair price (under or equal to 1.5x market price) -> small bonus
                 currentSatisfaction += 5.0;
             } else {
-                // Overpriced (above 1.5x market price) -> penalty
                 currentSatisfaction -= 15.0;
+                String complains = "A Customer complains that " + wantedType + " is too expensive! The customer gives you a bad rating!";
+                announcement.addMessage(new Message(day, name, "Complain", "Price", complains));
             }
         }
 
-        // Clamp satisfaction between 0.0 and 100.0
         this.satisfaction = Math.max(0.0, Math.min(100.0, currentSatisfaction));
         return this.satisfaction;
     }

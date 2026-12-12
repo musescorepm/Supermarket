@@ -5,15 +5,15 @@ public class Message {
     private String from;
     private String title;
     private String type;  // comment, employee, ...
-    private String content;
+    private String context;
     private boolean isRead;
 
-    Message(int day, String from, String type, String title, String content) {
+    Message(int day, String from, String type, String title, String context) {
         this.day = day;
         this.from = from;
         this.type = type;
         this.title = title;
-        this.content = content;
+        this.context = context;
         this.isRead = false;
     }
 
@@ -32,7 +32,7 @@ public class Message {
         Log.yellow("Type: " + type);
         Log.println();
 
-        Log.println(content);
+        Log.println(context);
         Log.println();
 
         Log.println("Thank you!");
@@ -55,7 +55,7 @@ public class Message {
         return type;
     }
 
-    public String getContent() {
-        return content;
+    public String getContext() {
+        return context;
     }
 }

@@ -1,4 +1,3 @@
-import java.util.ArrayList;
 import tool.Console;
 import tool.Log;
 
@@ -6,12 +5,14 @@ public class Main {
     private String name;
     private int day = 0;
 
-    private Journal journal = new Journal();
     private Supermarket supermarket = new Supermarket();
     private Hiring hiring = new Hiring();
+    private Announcement announcement = new Announcement();
+    private Journal journal = new Journal(announcement);
     private Information information = new Information(journal);
     private Cheats cheating = new Cheats(supermarket);
-    private Announcement announcement = new Announcement();
+    
+    private boolean onceActivate = true;
 
     private void introduction() {
         Log.println("You have a supermarket with 50'000 in debt");
@@ -35,6 +36,8 @@ public class Main {
                     "It must starts with a letter, and contains only letters, digits, and underscores.");
         }
         this.name = name;
+        announcement.addMessage(new Message(day, "Tim", "message", "Welcome", 
+            "Welcome to Supermarket simulator, where you try to pay off your 50 000 dollar debt, and become rich."));
     }
 
     private void mainMenu() {
@@ -61,6 +64,14 @@ public class Main {
             Log.print("Enter your action: ");
             int choice = Console.readChoice();
 
+            if (supermarket.getBalance() < -80000 && onceActivate) {
+                announcement.addMessage(new Message(day, "System", "Urgent", "Debt", 
+                    "You are going to go bankrupt if you exceed debt of 100 000 dollars!"));
+
+                onceActivate = !onceActivate;
+                // Once activate is a 1 time message system that warns the user if they are going to reach -100 000 dollars.
+            }
+
             switch (choice) {
                 case 1:
                     announcement.openMenu();
@@ -77,6 +88,8 @@ public class Main {
                 case 5:
                     day++;
                     Log.println("Day " + day + " has started.");
+                    simulateDay();
+                    Console.pass();
                     break;
                 case 6:
                     cheating.openMenu();
@@ -89,7 +102,6 @@ public class Main {
                     Console.pass();
                     break;
             }
-            simulateDay();
             endgame();
         }
     }
@@ -97,17 +109,11 @@ public class Main {
     private void simulateDay() {
         int customerCount = 5;
         for (int i = 1; i <= customerCount; i++) {
-            Customer c = new Customer(Customer.Type.GENERAL, "Customer #" + i, 50.0);
-            c.enterSupermarket();
-
-            for (int attempts = 0; attempts < 3; attempts++) {
-                c.buyItem(supermarket.getShelves(), supermarket);
-            }
-
-            c.pay(supermarket.getShelves(), supermarket); // 2. Takes items off shelves & fills 'bought'
-            supermarket.updateRating(c.getSatisfaction()); // 3. Updates store rating
-            c.exitSupermarket(supermarket);       // 4. Pays you for everything in 'bought'
-
+            Customer c = new Customer(Customer.Type.GENERAL, "Customer #" + i, 100.0);
+            c.enterSupermarket();                           // CUSTOMER ENTER SUPERMARKET
+            c.pay(supermarket.getShelves(), supermarket); // CUSTOMER PAY
+            supermarket.updateRating(c.getSatisfaction(announcement, day)); // CUSTOMER GIVE RATING
+            c.exitSupermarket(supermarket); // CUSTOMER LEAVE SUPERMARKET
         }
     }
 
@@ -118,7 +124,7 @@ public class Main {
     }
 
     private void endgame() {
-        if (supermarket.getRating() > 5.0) {
+        if (supermarket.getRating() >= 5.0) {
             Log.clear();
             Log.green("Congratulations! You have won the game!");
             Log.println("You have achieved a rating of 5.0.");
@@ -126,7 +132,7 @@ public class Main {
             Console.pass();
             System.exit(0);
         }
-        if (supermarket.getBalance() < -100000) {
+        if (supermarket.getBalance() < -100000) { // Also make sure this is negative!
             Log.clear();
             Log.red("Game Over! You have lost the game!");
             Log.println("You have a negative balance of $" + String.format("%.2f", supermarket.getBalance()));
