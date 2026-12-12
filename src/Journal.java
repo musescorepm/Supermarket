@@ -15,7 +15,8 @@ public class Journal {
     }
 
     public void printJournal() {
-        Log.println("| Date |          Accounts          |   Debits  |  Credits  |");
+        Log.heading("Journal");
+        Log.println(Log.CYAN, "| Date |          Accounts          |   Debits  |  Credits  |");
         Log.println("|      |                            |           |           |");
         for (Transaction t: journal) {
             if (t != null) {
@@ -73,9 +74,9 @@ public class Journal {
             }
         }
 
-        Log.println("                Balance Sheet");
+        Log.heading("Balance Sheet");
 
-        Log.println("ASSETS");
+        Log.println(Log.CYAN, "ASSETS");
 
         double sumCredits=0, sumDebits=0;
         double[] debits = {cash, ar, mi, supplies, building, land, equipment};
@@ -92,7 +93,7 @@ public class Journal {
 
         Log.println("                           _________ ");
         Log.println("Total Assets                         "+Text.padSpaces(String.format("%.2f", sumDebits), 9, false));
-        Log.println("LIABILITIES");
+        Log.println(Log.CYAN, "LIABILITIES");
 
         for (int i = 0; i < 3; i++) {
             sumCredits += credits[i];
@@ -103,7 +104,7 @@ public class Journal {
 
         Log.println("                           _________ ");
         Log.println("Total Liabilities                    "+Text.padSpaces(String.format("%.2f", sumCredits), 9, false));
-        Log.println("OWNER'S EQUITY");
+        Log.println(Log.CYAN, "OWNER'S EQUITY");
         Log.println("Your Name, Capital                   "+Text.padSpaces(String.format("%.2f", sumDebits-sumCredits), 9, false));
         Log.println("                                     _________");
         Log.println("Total Liabilities & Owner's Equity   "+Text.padSpaces(String.format("%.2f", sumDebits), 9, false));
@@ -161,9 +162,9 @@ public class Journal {
 
         double totalRev=0, totalExp=0;
 
-        Log.println("                Income Statement");
+        Log.heading("Income Statement");
 
-        Log.println("REVENUE");
+        Log.println(Log.CYAN, "REVENUE");
         for (String s: incomes.keySet()) {
             totalRev += incomes.get(s);
             Log.println(Text.padSpaces(Text.capitalize(s), 24, true) + "   " + Text.padSpaces(String.format("%.2f", incomes.get(s)),9, false));
@@ -171,7 +172,8 @@ public class Journal {
         Log.println("                           _________ ");
         Log.println("Total Revenues                       "+Text.padSpaces(String.format("%.2f", totalRev), 9, false));
 
-        Log.println("\nEXPENSE");
+        Log.println();
+        Log.println(Log.CYAN, "EXPENSE");
         for (String s: expenses.keySet()) {
             totalExp += expenses.get(s);
             Log.println(Text.padSpaces(Text.capitalize(s), 24, true) + "   " + Text.padSpaces(String.format("%.2f", expenses.get(s)),9, false));
@@ -180,12 +182,8 @@ public class Journal {
         Log.println("Total Expenses                       "+Text.padSpaces(String.format("%.2f", totalExp), 9, false));
         Log.println("                                     _________");
 
-        if (totalRev >= totalExp) {
-            System.out.print("Net Income                           ");
-        } else {
-            System.out.print("Net Loss                             ");
-        }
-        Log.println(Text.padSpaces(String.format("%.2f", totalRev-totalExp), 9, false));
-
+        double net = totalRev - totalExp;
+        String label = net >= 0 ? "Net Income" : "Net Loss";
+        Log.println(net >= 0 ? Log.LIGHT_GREEN : Log.LIGHT_RED, "%-37s%9.2f".formatted(label, net));
     }
 }

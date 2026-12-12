@@ -38,13 +38,13 @@ public class Hiring {
     public void openMenu() {
         while (true) {
             Log.println();
-            Log.println(Log.CYAN, "=== Hiring ===");
-            Log.println(Log.LIGHT_BLUE, "1. Hire people");
-            Log.println(Log.LIGHT_BLUE, "2. List employees");
-            Log.println(Log.LIGHT_GRAY, "0. Back");
+            Log.heading("Hiring");
+            Log.option(1, "Hire people");
+            Log.option(2, "List employees");
+            Log.option(0, "Back");
             Log.println();
 
-            Log.print(Log.CYAN, "Enter your action: ");
+            Log.prompt("Enter your action: ");
 
             switch (Console.readChoice()) {
                 case 1 -> hirePeople();
@@ -53,7 +53,7 @@ public class Hiring {
                     listPeople(employees, "No employees yet.");
                 }
                 case 0 -> { return; }
-                default -> Log.println(Log.LIGHT_RED, "Invalid choice");
+                default -> Log.error("Invalid choice");
             }
         }
     }
@@ -64,27 +64,27 @@ public class Hiring {
         if (candidates.isEmpty()) {
             return;
         }
-        Log.println(Log.LIGHT_GRAY, "0. Back");
+        Log.option(0, "Back");
         Log.println();
 
-        Log.print(Log.LIGHT_YELLOW, "Select a candidate to hire: ");
+        Log.prompt("Select a candidate to hire: ");
 
         int choice = Console.readChoice();
         if (choice == 0) {
             return;
         }
         if (choice < 1 || choice > candidates.size()) {
-            Log.println(Log.LIGHT_RED, "Invalid candidate");
+            Log.error("Invalid candidate");
             return;
         }
 
         Employee employee = hireCandidate(choice - 1);
-        Log.green("Hired " + employee.getName() + ".");
+        Log.success("Hired " + employee.getName() + ".");
     }
 
     private void listPeople(List<Employee> people, String emptyMessage) {
         if (people.isEmpty()) {
-            Log.println(Log.LIGHT_RED, emptyMessage);
+            Log.println(Log.LIGHT_YELLOW, emptyMessage);
             return;
         }
 

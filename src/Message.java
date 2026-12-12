@@ -17,8 +17,8 @@ public class Message {
         this.isRead = false;
     }
 
-    public boolean isRead() {
-        return isRead;
+    public boolean isUnread() {
+        return !isRead;
     }
 
     public void setIsRead(boolean isRead) {
@@ -26,10 +26,10 @@ public class Message {
     }
 
     public void print() {
-        Log.green("---------- " + title + " ----------");
-        Log.blue("Day " + day);
-        Log.yellow("From: " + from);
-        Log.yellow("Type: " + type);
+        Log.heading(title);
+        Log.println(Log.LIGHT_PURPLE, "Day " + day);
+        Log.println(Log.CYAN, "From: " + from);
+        Log.println(Log.CYAN, "Type: " + type);
         Log.println();
 
         Log.println(context);

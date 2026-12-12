@@ -16,7 +16,7 @@ public class Cheats {
 
             Item.Type type = shelf.getType();
             if (shelf.isEmpty()) {
-                Log.println("Choose a product for empty shelf " + (i + 1) + ".");
+                Log.println(Log.CYAN, "Choose a product for empty shelf " + (i + 1) + ".");
                 type = supermarket.chooseProduct();
                 if (type == null) continue;
             }
@@ -24,7 +24,7 @@ public class Cheats {
             int shortage = room - supermarket.getStock(type);
             if (shortage > 0) addStock(type, shortage);
             if (supermarket.fillShelf(i, type, room)) {
-                Log.println("Shelf " + (i + 1) + " filled with " + type + ".");
+                Log.success("Shelf " + (i + 1) + " filled with " + type + ".");
             }
         }
     }
@@ -50,42 +50,41 @@ public class Cheats {
     public void openMenu() {
         while (true) {
             Log.clear();
-            Log.println(Log.PURPLE, "=== Cheat Menu ===");
-            Log.println(Log.LIGHT_PURPLE, "1. Cheat Shelves");
-            Log.println(Log.LIGHT_PURPLE, "2. Cheat Stock");
-            Log.println(Log.LIGHT_YELLOW, "3. Cheat Money");
-            Log.println(Log.LIGHT_PURPLE, "4. Add Shelf");
-            Log.println(Log.LIGHT_GRAY, "0. Back");
+            Log.heading("Cheat Menu");
+            Log.option(1, "Cheat Shelves");
+            Log.option(2, "Cheat Stock");
+            Log.option(3, "Cheat Money");
+            Log.option(4, "Add Shelf");
+            Log.option(0, "Back");
             Log.println();
 
-            Log.print(Log.PURPLE, "Enter your action: ");
+            Log.prompt("Enter your action: ");
             int choice = Console.readChoice();
 
             switch (choice) {
                 case 1:
                     cheatShelves();
-                    Log.println(Log.LIGHT_GREEN, "The shelves have been filled.");
                     Console.pass();
                     break;
                 case 2:
                     cheatStock();
-                    Log.println(Log.LIGHT_GREEN, "Stock has been filled.");
+                    Log.success("Stock has been filled.");
                     Console.pass();
                     break;
                 case 3:
                     cheatMoney();
-                    Log.println(Log.LIGHT_YELLOW, "$1000 has been added to your balance.");
+                    Log.success("$1000 has been added to your balance.");
                     Console.pass();
                     break;
                 case 4:
                     addShelf();
-                    Log.println(Log.LIGHT_GREEN, "A new shelf has been added.");
+                    Log.success("A new shelf has been added.");
                     Console.pass();
                     break;
                 case 0:
                     return;
                 default:
-                    Log.println(Log.LIGHT_RED, "Invalid choice");
+                    Log.error("Invalid choice");
                     Console.pass();
                     break;
             }

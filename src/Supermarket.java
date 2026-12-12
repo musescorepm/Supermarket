@@ -7,7 +7,7 @@ public class Supermarket {
     private static final int INIT_SHELVES = 3;
     public static final int SHELF_CAPACITY = 20;
 
-    private int day;
+    private int day = 1;
     private double balance = -50_000.0;
     private double rating = 3.;
     private double cleanliness = 100;  // 0-100
@@ -152,12 +152,12 @@ public class Supermarket {
     Item.Type chooseProduct() {
         Item.Type[] types = Item.Type.values();
         for (int i = 0; i < types.length; i++) {
-            Log.println(i + ". " + types[i]);
+            Log.println(Log.LIGHT_BLUE, i + ". " + types[i]);
         }
-        Log.print("Product number: ");
+        Log.prompt("Product number: ");
         int choice = Console.readChoice();
         if (choice < 0 || choice >= types.length) {
-            Log.println("Invalid product");
+            Log.error("Invalid product");
             return null;
         }
         return types[choice];
@@ -197,17 +197,18 @@ public class Supermarket {
         while (true) {
             Log.clear();
 
-            Log.println("1. View stock");
-            Log.println("2. Purchase items");
-            Log.println("3. Set sell price");
-            Log.println("4. View shelves");
-            Log.println("5. Fill shelf");
-            Log.println("6. Empty shelf into stock");
-            Log.println("7. Buy Shelf");
-            Log.println("0. Back");
+            Log.heading("Supermarket");
+            Log.option(1, "View stock");
+            Log.option(2, "Purchase items");
+            Log.option(3, "Set sell price");
+            Log.option(4, "View shelves");
+            Log.option(5, "Fill shelf");
+            Log.option(6, "Empty shelf into stock");
+            Log.option(7, "Buy Shelf");
+            Log.option(0, "Back");
             Log.println();
 
-            Log.print("Enter your action: ");
+            Log.prompt("Enter your action: ");
             switch (Console.readChoice()) {
                 case 1 -> {
                     boolean anyStock = false;
@@ -230,12 +231,12 @@ public class Supermarket {
                         Console.pass();
                         continue;
                     }
-                    Log.print(String.format("Quantity to buy at $%.2f each: ", type.getMarketPrice()));
+                    Log.prompt(String.format("Quantity to buy at $%.2f each: ", type.getMarketPrice()));
                     int quantity = Console.readChoice();
                     if (quantity > 0 && purchaseItems(new Item(type, quantity))) {
-                        Log.println("Added to backroom stock.");
+                        Log.success("Added to backroom stock.");
                     } else {
-                        Log.println(Log.LIGHT_RED, "Invalid stock quantity.");
+                        Log.error("Invalid stock quantity.");
                     }
                     Console.pass();
                 }
@@ -245,13 +246,13 @@ public class Supermarket {
                         Console.pass();
                         continue;
                     }
-                    Log.print("New sell price: ");
+                    Log.prompt("New sell price: ");
                     try {
                         setSellPrice(type, Double.parseDouble(Console.nextLine()));
-                        Log.println(Log.LIGHT_GREEN, "Price updated for " + type + ".");
+                        Log.success("Price updated for " + type + ".");
                         Console.pass();
                     } catch (IllegalArgumentException e) {
-                        Log.println(Log.LIGHT_RED, "Enter a valid price.");
+                        Log.error("Enter a valid price.");
                         Console.pass();
                     }
                 }
@@ -275,34 +276,34 @@ public class Supermarket {
                         Console.pass();
                         continue;
                     }
-                    Log.print(Log.LIGHT_YELLOW, "Shelf number: ");
+                    Log.prompt("Shelf number: ");
                     int shelf = Console.readChoice() - 1;
-                    Log.print(Log.LIGHT_YELLOW, "Quantity to move: ");
+                    Log.prompt("Quantity to move: ");
                     int quantity = Console.readChoice();
                     if (fillShelf(shelf, type, quantity)) {
-                        Log.println(Log.LIGHT_GREEN, "Shelf filled.");
+                        Log.success("Shelf filled.");
                     } else {
-                        Log.println(Log.LIGHT_RED, "Invalid shelf number, product, stock, or capacity.");
+                        Log.error("Invalid shelf number, product, stock, or capacity.");
                     }
                     Console.pass();
                 }
                 case 6 -> {
-                    Log.print(Log.LIGHT_YELLOW, "Shelf number: ");
+                    Log.prompt("Shelf number: ");
                     if (emptyShelf(Console.readChoice() - 1)) {
-                        Log.println(Log.LIGHT_GREEN, "Moved shelf items into stock.");
+                        Log.success("Moved shelf items into stock.");
                     } else {
-                        Log.println(Log.LIGHT_RED, "Could not empty that shelf.");
+                        Log.error("Could not empty that shelf.");
                     }
                     Console.pass();
                 }
                 case 7 -> {
-                    Log.println(Log.YELLOW, "Cost: $10,000");
-                    Log.print(Log.LIGHT_YELLOW, "Are you sure you want to buy a shelf? (y/n): ");
+                    Log.println(Log.LIGHT_YELLOW, "Cost: $10,000");
+                    Log.prompt("Are you sure you want to buy a shelf? (y/n): ");
                     if (Console.nextLine().equalsIgnoreCase("y")) {
                         balance = -10_000;
                         journal.addEntry(new Transaction("Equipment", "Cash", 10_000, day));
                         newShelf();
-                        Log.println(Log.LIGHT_GREEN, "Added a shelf.");
+                        Log.success("Added a shelf.");
                         Log.println(Log.CYAN, "You have " + countShelves() + " shelves now.");
                     } else {
                         Log.println(Log.LIGHT_GRAY, "Cancelled.");
@@ -313,7 +314,7 @@ public class Supermarket {
                     return;
                 }
                 default -> {
-                    Log.println(Log.LIGHT_RED, "Invalid choice");
+                    Log.error("Invalid choice");
                     Console.pass();
                 }
             }

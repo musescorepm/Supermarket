@@ -1,3 +1,4 @@
+import tool.Log;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -57,8 +58,13 @@ public class Customer {
         return points / wishlist.size();
     }
 
+    private String customerLabel() {
+        return Log.color(Log.CYAN, name);
+    }
+
     public void enter() {
-        System.out.printf("%s entered with $%.2f and wants %s.%n", name, budget, wishlist);
+        Log.println("%s entered with $%.2f and wants %s.".formatted(
+                customerLabel(), budget, Log.color(Log.LIGHT_BLUE, wishlist.toString())));
     }
 
     public void shop(Supermarket store, RandomGenerator random) {
@@ -67,9 +73,11 @@ public class Customer {
             double ratio = price / wish.getMarketPrice();
             double total = spending + price;
             if (!store.hasOnShelf(wish)) {
-                System.out.printf("%s couldn't find %s.%n", name, wish);
+                Log.println("%s %s %s.".formatted(
+                        customerLabel(), Log.color(Log.LIGHT_RED, "couldn't find"), wish));
             } else if (total > budget || random.nextDouble() < ratio - 1) {
-                System.out.printf("%s passed on %s at $%.2f.%n", name, wish, price);
+                Log.println("%s %s %s at $%.2f.".formatted(
+                        customerLabel(), Log.color(Log.LIGHT_YELLOW, "passed on"), wish, price));
             } else {
                 // Found item
                 store.takeOne(wish);
@@ -77,7 +85,8 @@ public class Customer {
                 cost += wish.getMarketPrice();
                 // The lower the price (compared to MP), the more points
                 points += Math.clamp(90 + (1 - ratio) * 60, 0, 100);
-                System.out.printf("%s picked up %s for $%.2f.%n", name, wish, price);
+                Log.println("%s picked up %s for $%.2f.".formatted(
+                        customerLabel(), Log.color(Log.LIGHT_BLUE, wish.toString()), price));
             }
         }
     }
@@ -85,13 +94,17 @@ public class Customer {
     public double pay(Supermarket store) {
         if (spending > 0) {
             store.checkout(spending, cost);
-            System.out.printf("%s paid $%.2f.%n", name, spending);
+            Log.println("%s %s.".formatted(
+                    customerLabel(), Log.color(Log.LIGHT_GREEN, "paid $%.2f".formatted(spending))));
         }
         return spending;
     }
 
     public void leave() {
-        System.out.printf("%s left%s. Satisfaction: %.0f/100%n", name,
-                spending == 0 ? " empty handed" : "", getSatisfaction());
+        double score = getSatisfaction();
+        String departure = spending == 0 ? Log.color(Log.LIGHT_RED, "left empty handed") : "left";
+        Log.println("%s %s. Satisfaction: %s".formatted(
+                customerLabel(), departure,
+                Log.satisfaction(score, "%.0f/100".formatted(score))));
     }
 }

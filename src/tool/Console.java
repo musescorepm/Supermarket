@@ -12,7 +12,7 @@ public final class Console {
     }
 
     public static void pass() {
-        Log.println("<Press Enter to Proceed>");
+        Log.println(Log.LIGHT_GRAY, "<Press Enter to Proceed>");
         nextLine();
     }
 

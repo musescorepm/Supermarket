@@ -1,3 +1,5 @@
+import tool.Log;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -57,8 +59,8 @@ final class Opening {
         List<Event> events = schedule(count);
         double start = events.getFirst().time();
         double span = events.getLast().time() - start;
-        System.out.printf("Day %d: Open for %d customers (about %d seconds).%n",
-                store.getDay(), count, durationMillis / 1000);
+        Log.println(Log.LIGHT_PURPLE, "Day %d: Open for %d customers (about %d seconds).".formatted(
+                store.getDay(), count, durationMillis / 1000));
 
         long started = System.nanoTime();
         double revenue = 0;
@@ -94,9 +96,14 @@ final class Opening {
         double average = satisfaction / count;
         store.applyFeedback(average);
         store.nextDay();
-        System.out.printf("Closed: %d/%d bought items | Sales $%.2f | Satisfaction %.1f/100%n",
-                buyers, count, revenue, average);
-        System.out.printf("Rating %.2f/5 | Popularity %d/100 | Day %d begins.%n",
-                store.getRating(), store.getPopularity(), store.getDay());
+        Log.println();
+        Log.println("%s %d/%d bought items | Sales %s | Satisfaction %s".formatted(
+                Log.color(Log.LIGHT_PURPLE, "Closed:"), buyers, count,
+                Log.color(Log.LIGHT_GREEN, "$%.2f".formatted(revenue)),
+                Log.satisfaction(average, "%.1f/100".formatted(average))));
+        Log.println("Rating %s | Popularity %s | %s".formatted(
+                Log.color(Log.LIGHT_YELLOW, "%.2f/5".formatted(store.getRating())),
+                Log.color(Log.CYAN, store.getPopularity() + "/100"),
+                Log.color(Log.LIGHT_PURPLE, "Day %d begins.".formatted(store.getDay()))));
     }
 }

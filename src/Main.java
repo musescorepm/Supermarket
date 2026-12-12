@@ -10,7 +10,7 @@ public class Main {
     private Cheats cheating = new Cheats(supermarket);
     private Announcement announcement = new Announcement();
 
-    private boolean urgentMessageActived = false;
+    private boolean urgentMessageActivated = false;
 
     private void introduction() {
         Log.clear();
@@ -33,14 +33,14 @@ public class Main {
     }
 
     private void promptName() {
-        Log.println("Name of your Supermarket?");
+        Log.prompt("Name of your Supermarket? ");
         String name;
         while ((name = Console.readName()) == null) {
-            Log.red("Invalid name! A name must be 3-10 characters. " +
+            Log.error("Invalid name! A name must be 3-10 characters. " +
                     "It must start with a letter, and contains only letters, digits, and underscores.");
         }
         this.name = name;
-        announcement.addMessage(new Message(supermarket.getDay(), "Tim", "message", "Welcome",
+        announcement.addMessage(new Message(supermarket.getDay(), "Tim", "Message", "Welcome",
             "Welcome to Supermarket simulator, where you try to pay off your 50 000 dollar debt, and become rich."));
     }
 
@@ -49,7 +49,7 @@ public class Main {
             Log.clear();
             endgame();  // Check if the game ends
 
-            Log.println(Log.CYAN, "=== Welcome to " + name + "'s Supermarket! ===");
+            Log.heading("Welcome to " + name + "'s Supermarket!");
             Log.println();
 
             // Dynamic cash color: Red when in debt, Light Green when positive
@@ -62,26 +62,23 @@ public class Main {
             }
 
             int unread = announcement.countUnreadMessages();
-            if (unread > 0) {
-                Log.println(Log.LIGHT_YELLOW, "1. Announcements (" + unread + " NEW!)");
-            } else {
-                Log.println(Log.LIGHT_BLUE, "1. Announcements");
-            }
-            Log.println(Log.LIGHT_BLUE, "2. Information");
-            Log.println(Log.LIGHT_BLUE, "3. Hiring");
-            Log.println(Log.LIGHT_BLUE, "4. Supermarket");
-            Log.println(Log.LIGHT_GREEN, "5. Open Supermarket");
-            Log.println(Log.LIGHT_GRAY, "0. Exit");
+            String badge = unread > 0 ? Log.color(Log.LIGHT_YELLOW, " (" + unread + " NEW!)") : "";
+            Log.option(1, "Announcements" + badge);
+            Log.option(2, "Information");
+            Log.option(3, "Hiring");
+            Log.option(4, "Supermarket");
+            Log.option(5, "Open Supermarket");
+            Log.option(0, "Exit");
             Log.println();
 
-            Log.println("Enter your action: ");
+            Log.prompt("Enter your action: ");
             int choice = Console.readChoice();
 
-            if (supermarket.getBalance() < -80000 && !urgentMessageActived) {
+            if (supermarket.getBalance() < -80000 && !urgentMessageActivated) {
                 announcement.addMessage(new Message(supermarket.getDay(), "System", "Urgent", "Debt",
                     "You are going to go bankrupt if you exceed debt of 100 000 dollars!"));
 
-                urgentMessageActived = true;
+                urgentMessageActivated = true;
             }
 
             switch (choice) {
@@ -108,7 +105,7 @@ public class Main {
                     System.exit(0);
                     break;
                 default:
-                    Log.println(Log.RED, "Invalid choice");
+                    Log.error("Invalid choice");
                     Console.pass();
                     break;
             }
@@ -133,7 +130,7 @@ public class Main {
         if (supermarket.getBalance() < -100000) {
             Log.clear();
             Log.println(Log.LIGHT_RED, "=== GAME OVER! YOU HAVE LOST THE GAME! ===");
-            Log.println(Log.RED, "You exceeded the debt limit with a balance of $" + String.format("%.2f", supermarket.getBalance()));
+            Log.error("You exceeded the debt limit with a balance of $" + String.format("%.2f", supermarket.getBalance()));
             Log.println(Log.CYAN, "Thank you for playing!");
             Console.pass();
             System.exit(0);
