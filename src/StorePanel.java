@@ -1,5 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 
 public class StorePanel extends JPanel {
     private final Supermarket supermarket;
@@ -14,10 +15,43 @@ public class StorePanel extends JPanel {
         this.supermarket = supermarket;
         setBackground(GameUI.CREAM);
         add(statusBar(art), BorderLayout.NORTH);
-        add(GameUI.background(art.interior), BorderLayout.CENTER);
+        JPanel floor = storeFloor(art);
+        add(floor, BorderLayout.CENTER);
+        supermarket.onShelvesChanged(floor::repaint);
         add(controlBar(art, game), BorderLayout.SOUTH);
         supermarket.onStatusChanged(this::refreshStatus);
         refreshStatus();
+    }
+
+    private JPanel storeFloor(Art art) {
+        BufferedImage shopper = art.customer(Art.Direction.UP, Art.Pose.IDLE);
+        return new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D scene = (Graphics2D) g.create();
+                scene.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                scene.drawImage(art.interior, 0, 0, getWidth(), getHeight(), null);
+                ShelfRenderer.draw(scene, art, supermarket, getWidth(), getHeight());
+                drawSprite(scene, shopper, 11, 8.5);  // DEMO
+                scene.dispose();
+            }
+
+            // DEMO
+            // The 22 x 8 floor starts at (25, 38)
+            // (col, row) start at top-left corner
+            // Use code like this to render the customer
+            // Locate the sprites at their feet
+            private void drawSprite(Graphics2D scene, BufferedImage sprite, double column, double row) {
+                double sx = (double) getWidth() / art.interior.getWidth();
+                double sy = (double) getHeight() / art.interior.getHeight();
+                int x = (int) Math.round((25 + column * 81) * sx);
+                int y = (int) Math.round((38 + row * 83) * sy);
+                int height = (int) Math.round(100 * Math.min(sx, sy));
+                int width = height * sprite.getWidth() / sprite.getHeight();
+                scene.drawImage(sprite, x - width / 2, y - height, width, height, null);
+            }
+        };
     }
 
     // Call after every status change

@@ -13,7 +13,9 @@ public class Item implements Cloneable {
         WATERMELON(9.99),
         ORANGE(4.99),
         STRAWBERRY(4.99),
-        BLUEBERRY(5.99);
+        BLUEBERRY(5.99),
+        LEMON(1.49),
+        PEAR(3.99);
 
         private final double marketPrice;
 
@@ -42,6 +44,8 @@ public class Item implements Cloneable {
                 case ORANGE -> "Orange";
                 case STRAWBERRY -> "Strawberry";
                 case BLUEBERRY -> "Blueberry";
+                case LEMON -> "Lemon";
+                case PEAR -> "Pear";
             };
         }
     }
