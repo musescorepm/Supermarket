@@ -15,7 +15,9 @@ public class StorePanel extends JPanel {
         this.supermarket = supermarket;
         setBackground(GameUI.CREAM);
         add(statusBar(art), BorderLayout.NORTH);
-        add(storeFloor(art), BorderLayout.CENTER);
+        JPanel floor = storeFloor(art);
+        add(floor, BorderLayout.CENTER);
+        supermarket.onShelvesChanged(floor::repaint);
         add(controlBar(art, game), BorderLayout.SOUTH);
         supermarket.onStatusChanged(this::refreshStatus);
         refreshStatus();
@@ -30,6 +32,7 @@ public class StorePanel extends JPanel {
                 Graphics2D scene = (Graphics2D) g.create();
                 scene.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                 scene.drawImage(art.interior, 0, 0, getWidth(), getHeight(), null);
+                ShelfRenderer.draw(scene, art, supermarket, getWidth(), getHeight());
                 drawSprite(scene, shopper, 11, 8.5);  // DEMO
                 scene.dispose();
             }

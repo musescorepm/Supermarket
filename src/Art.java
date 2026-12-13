@@ -10,6 +10,7 @@ public class Art {
     public final BufferedImage exterior = load("exterior.png");
     public final BufferedImage interior = load("interior.png");
     private final BufferedImage[][] customers = loadCustomers();
+    private final BufferedImage[] items = loadItems();
 
     private final BufferedImage icons = load("icons.png");
     public final ImageIcon messages = icon(0, 0);
@@ -20,13 +21,26 @@ public class Art {
     public enum Direction { DOWN, LEFT, RIGHT, UP }
     public enum Pose { IDLE, STEP_A, STEP_B, CARRY_IDLE, CARRY_STEP_A, CARRY_STEP_B }
 
+    public BufferedImage item(Item.Type type) {
+        return items[type.ordinal()];
+    }
+
+    private static BufferedImage[] loadItems() {
+        BufferedImage sheet = load("items.png");
+        int size = sheet.getWidth() / 4;
+        BufferedImage[] icons = new BufferedImage[Item.Type.values().length];
+        // Four items per row
+        for (int i = 0; i < icons.length; i++)
+            icons[i] = sheet.getSubimage(i % 4 * size, i / 4 * size, size, size);
+        return icons;
+    }
+
     public BufferedImage customer(Direction direction, Pose pose) {
         return customers[direction.ordinal()][pose.ordinal()];
     }
 
     private static BufferedImage[][] loadCustomers() {
         BufferedImage sheet = load("customer.png");
-        // The artwork has uneven spacing. Keep the feet aligned across each walk cycle.
         int[] centers = {168, 424, 676, 887, 1132, 1377};
         int[] feet = {239, 487, 735, 985};
         int size = 240;
@@ -36,9 +50,7 @@ public class Art {
             for (Pose pose : Pose.values()) {
                 int col = pose.ordinal();
                 BufferedImage frame = sheet.getSubimage(centers[col] - size / 2, feet[row] - 226, size, size);
-                // These pairs were drawn with the same foot forward.
-                if ((direction == Direction.DOWN && (pose == Pose.STEP_B || pose == Pose.CARRY_STEP_B))
-                        || (direction == Direction.UP && pose == Pose.STEP_B)) {
+                if ((direction == Direction.DOWN && (pose == Pose.STEP_B || pose == Pose.CARRY_STEP_B)) || (direction == Direction.UP && pose == Pose.STEP_B)) {
                     BufferedImage flipped = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
                     var g = flipped.createGraphics();
                     g.drawImage(frame, size, 0, -size, size, null);

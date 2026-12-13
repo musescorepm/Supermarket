@@ -35,6 +35,10 @@ public class Game {
     }
 
     private void startGame(String name) {
+        // DEMO: Remove all demos after!
+        // Supply all six racks until the store has a shelf purchase screen.
+        for (int i = supermarket.countShelves(); i < Supermarket.MAX_SHELVES; i++)
+            supermarket.newShelf();
         supermarket.setName(name);
         supermarket.getAnnouncements().addMessage(new Message(supermarket.getDay(), "Tim", "Message", "Welcome",
                 "Welcome to Supermarket simulator, where you try to pay off your 50 000 dollar debt, and become rich."));

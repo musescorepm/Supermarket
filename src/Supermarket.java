@@ -6,7 +6,7 @@ import tool.Log;
 
 public class Supermarket {
     private static final int INIT_SHELVES = 3;
-    public static final int MAX_SHELVES = 40;
+    public static final int MAX_SHELVES = 24;
     public static final int SHELF_CAPACITY = 20;
     private static final double WEEKLY_TAX_RATE = 0.10;
 
@@ -25,6 +25,7 @@ public class Supermarket {
     private final EnumMap<Item.Type, Integer> priceSkips = new EnumMap<>(Item.Type.class);
 
     private Runnable statusChanged = () -> {};
+    private Runnable shelvesChanged = () -> {};
 
     public Supermarket() {
         journal.addEntry(new Transaction("Opening debt", "Cash", -balance, 0));
@@ -50,6 +51,10 @@ public class Supermarket {
 
     void onStatusChanged(Runnable listener) {
         statusChanged = listener;
+    }
+
+    void onShelvesChanged(Runnable listener) {
+        shelvesChanged = listener;
     }
 
     public double getBalance() {
@@ -178,6 +183,7 @@ public class Supermarket {
     public boolean newShelf() {
         if (countShelves() >= MAX_SHELVES) return false;
         shelves.add(new Item());
+        shelvesChanged.run();
         return true;
     }
 
@@ -191,6 +197,7 @@ public class Supermarket {
 
         shelves.set(shelfIndex, new Item(type, shelf.getAmount() + quantity));
         stock.put(type, getStock(type) - quantity);
+        shelvesChanged.run();
         return true;
     }
 
@@ -199,6 +206,7 @@ public class Supermarket {
         Item shelf = shelves.get(shelfIndex);
         if (shelf.isEmpty() || !addStock(shelf)) return false;
         shelves.set(shelfIndex, new Item());
+        shelvesChanged.run();
         return true;
     }
 
@@ -207,6 +215,7 @@ public class Supermarket {
         Item shelf = shelves.get(shelfIndex);
         if (amount <= 0 || shelf.getAmount() < amount) return null;
         shelf.changeAmount(-amount);
+        shelvesChanged.run();
         return new Item(shelf.getType(), amount);
     }
 
