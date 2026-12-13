@@ -5,7 +5,7 @@ public class Game {
     private final Art art = new Art();
     private final Supermarket supermarket = new Supermarket();
     private final MessagesUI messages = new MessagesUI(supermarket.getAnnouncements());
-    private final FinanceUI finance = new FinanceUI(supermarket.getJournal());
+    private final FinanceUI finance = new FinanceUI();
     private final HiringUI hiring = new HiringUI(new Hiring());
     private final CardLayout stages = new CardLayout();
     private final JPanel screens = new JPanel(stages);
