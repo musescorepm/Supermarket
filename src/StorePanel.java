@@ -9,13 +9,14 @@ public class StorePanel extends JPanel {
     private final JLabel popularity = GameUI.label("", 16);
     private final JLabel cash = GameUI.label("", 21);
     private final JLabel storeName = GameUI.label("", 25);
+    private final Shopper floor;
 
     public StorePanel(Art art, Supermarket supermarket, Game game) {
         super(new BorderLayout());
         this.supermarket = supermarket;
         setBackground(GameUI.CREAM);
         add(statusBar(art), BorderLayout.NORTH);
-        JPanel floor = storeFloor(art);
+        floor = new Shopper(art,supermarket);
         add(floor, BorderLayout.CENTER);
         supermarket.onShelvesChanged(floor::repaint);
         add(controlBar(art, game), BorderLayout.SOUTH);
@@ -105,6 +106,9 @@ public class StorePanel extends JPanel {
         controls.add(GameUI.button("Hiring", art.hiring, false, game::showHiring));
         controls.add(GameUI.button("Open Supermarket", null, true, game::openSupermarket));
         return controls;
+    }
+    public void addShopper() {
+        floor.addShopper();
     }
 }
 
