@@ -7,6 +7,9 @@ public class GameUI {
     static final Color CREAM = new Color(0xFFF9E6);
     static final Color GREEN = new Color(0x98E451);
     static final Color DEBT = new Color(0xB52E28);
+    static final Color MUTED = new Color(0x50726E);
+    static final Color ACCENT = new Color(0x08786B);
+    static final Color SELECTED = new Color(0xDDF5DA);
 
     private GameUI() {}
 
@@ -76,12 +79,24 @@ public class GameUI {
         };
         button.setContentAreaFilled(false);
         button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(7, 10, 9, 10));
+        button.setBorder(BorderFactory.createEmptyBorder(7, 12, 9, 12));
         button.setForeground(INK);
         button.setFont(font(18));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.addActionListener(_ -> action.run());
         return button;
+    }
+
+    public static JTextArea textArea(Font font) {
+        JTextArea text = new JTextArea();
+        text.setFont(font);
+        text.setForeground(GameUI.INK);
+        text.setEditable(false);
+        text.setLineWrap(true);
+        text.setWrapStyleWord(true);
+        text.setOpaque(false);
+        text.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return text;
     }
 
     private static void paintBox(Graphics g, int width, int height, Color fill, int radius) {

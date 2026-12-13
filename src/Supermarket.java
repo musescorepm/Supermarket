@@ -91,7 +91,7 @@ public class Supermarket {
     }
 
     private void collectWeeklyTax() {
-        double tax = Math.round(Math.max(0, weeklyProfit) * WEEKLY_TAX_RATE * 100) / 100.0;
+        double tax = Math.max(0, weeklyProfit) * WEEKLY_TAX_RATE;
         if (tax > 0) {
             balance -= tax;
             journal.addEntry(new Transaction("Income Tax Expense", "Cash", tax, day));

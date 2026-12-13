@@ -35,7 +35,7 @@ public class Submenu extends JPanel {
         };
 
         JPanel panel = new JPanel(new BorderLayout(0, 16));
-        panel.setPreferredSize(new Dimension(680, 460));
+        panel.setPreferredSize(new Dimension(800, 540));
         panel.setBackground(GameUI.CREAM);
         panel.setBorder(BorderFactory.createEmptyBorder(16, 24, 24, 24));
 

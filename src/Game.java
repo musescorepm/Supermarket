@@ -36,6 +36,8 @@ public class Game {
 
     private void startGame(String name) {
         supermarket.setName(name);
+        supermarket.getAnnouncements().addMessage(new Message(supermarket.getDay(), "Tim", "Message", "Welcome",
+                "Welcome to Supermarket simulator, where you try to pay off your 50 000 dollar debt, and become rich."));
         stages.show(screens, "story");
     }
 

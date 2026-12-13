@@ -3,33 +3,62 @@ import java.awt.*;
 import java.util.List;
 
 public class HiringUI extends JPanel {
+    private final Hiring hiring;
+
+    private final DefaultListModel<Employee> listModel = new DefaultListModel<>();
+    private final JList<Employee> names = new JList<>(listModel);
+
+    private final JPanel details = GameUI.card();
+    private final JLabel role = GameUI.label("No candidates left", 24);
+    private final JLabel salary = GameUI.label("", 17);
+    private final JLabel skill = GameUI.label("", 17);
+    private final JLabel status = GameUI.label("", 15);
+    private final JProgressBar level = new JProgressBar(0, 10);
+
+    // Row in hiring list
+    private class Row extends JPanel implements ListCellRenderer<Employee> {
+        private final JLabel name = GameUI.label("", 18);
+
+        Row() {
+            super(new BorderLayout());
+            setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+            name.setForeground(GameUI.MUTED);
+            add(name, BorderLayout.CENTER);
+        }
+
+        @Override
+        public Component getListCellRendererComponent(JList<? extends Employee> list, Employee employee,
+                                                      int index, boolean selected, boolean focused) {
+            setBackground(selected ? GameUI.SELECTED : Color.WHITE);
+            name.setText(employee.getName());
+            return this;
+        }
+    }
+
     HiringUI(Hiring hiring) {
-        super(new BorderLayout(24, 14));
+        super(new BorderLayout(18, 16));
+        this.hiring = hiring;
 
         setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
-        add(GameUI.label("Available candidates", 20), BorderLayout.NORTH);
 
         // Use DefaultListModel so we can remove candidates when hired
-        DefaultListModel<String> listModel = new DefaultListModel<>();
-        hiring.getCandidates().forEach(c -> listModel.addElement(c.getName()));
+        listModel.addAll(hiring.getCandidates());
 
-        JList<String> names = new JList<>(listModel);
         names.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        names.setFont(GameUI.font(16));
-        names.setFixedCellHeight(34);
-        names.setFixedCellWidth(180);
-        names.setSelectionBackground(GameUI.GREEN);
-        names.setSelectionForeground(GameUI.INK);
-        add(new JScrollPane(names), BorderLayout.WEST);
+        names.setFixedCellHeight(50);
+        names.setFixedCellWidth(120);
+        names.setCellRenderer(new Row());
+        names.addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && !names.isSelectionEmpty())
+                openInfo();
+        });
+        JScrollPane rows = new JScrollPane(names);
+        rows.setBorder(BorderFactory.createEmptyBorder());
+        rows.setPreferredSize(new Dimension(160, 0));
+        add(rows, BorderLayout.WEST);
 
-        JPanel details = GameUI.card();
-        JLabel role = GameUI.label("No candidates left", 24);
-        JLabel salary = GameUI.label("", 17);
-        JLabel skill = GameUI.label("", 17);
-        JLabel status = GameUI.label("", 15);
         status.setAlignmentX(LEFT_ALIGNMENT);
 
-        JProgressBar level = new JProgressBar(0, 10);
         level.setAlignmentX(LEFT_ALIGNMENT);
         level.setForeground(GameUI.GREEN);
         level.setMaximumSize(new Dimension(Integer.MAX_VALUE, 16));
@@ -57,7 +86,7 @@ public class HiringUI extends JPanel {
 
             Employee hired = hiring.hireCandidate(index); // Hire an employee
 
-            // 2. Remove candadate from the visual JList so you can't hire the same employee twice
+            // 2. Remove candidate from the visual JList so you can't hire the same employee twice
             listModel.remove(index);
 
             // 3. Select the next available candidate
@@ -129,6 +158,15 @@ public class HiringUI extends JPanel {
 
         if (!listModel.isEmpty())
             names.setSelectedIndex(0);
+    }
+
+    void openInfo() {
+        Employee person = hiring.getCandidates().get(names.getSelectedIndex());
+        role.setText(person.getType().getDisplayName());
+        salary.setText("Salary: $%.2f".formatted(person.getSalary()));
+        skill.setText("Skill: " + person.getSkillLevel() + "/10");
+        level.setValue(person.getSkillLevel());
+        status.setText("");
     }
 
     void open(Component parent, Art art) {
