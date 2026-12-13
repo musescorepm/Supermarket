@@ -28,7 +28,7 @@ public class Supermarket {
     private Runnable shelvesChanged = () -> {};
 
     public Supermarket() {
-        journal.addEntry(new Transaction("Opening debt", "Cash", -balance, 0));
+        journal.addEntry(new Transaction("Opening debt", "Cash", -balance, getDay()));
         for (int i = 0; i < INIT_SHELVES; i++) shelves.add(new Item());
         for (Item.Type type : Item.Type.values()) {
             sellPrice.put(type, type.getMarketPrice());

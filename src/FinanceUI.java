@@ -5,12 +5,14 @@ import tool.Text;
 import java.util.List;
 
 public class FinanceUI extends JPanel {
-    private final JPanel contentCard = GameUI.card();
+    private final JPanel content = GameUI.card();
     private String activeTab = "BALANCE";
-    private Journal journal = new Journal();
+    private Journal journal;
 
-    public FinanceUI() {
+    public FinanceUI(Journal journal) {
         super(new BorderLayout(0, 14));
+        this.journal = journal;
+
         setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
         JPanel topBar = new JPanel(new BorderLayout(12, 0));
         topBar.setOpaque(false);
@@ -18,7 +20,7 @@ public class FinanceUI extends JPanel {
         JPanel tabButtons = new JPanel(new GridLayout(1, 3, 10, 0));
         tabButtons.setOpaque(false);
 
-        JButton balanceBtn = GameUI.button("Balance Sheet", null, true, () -> switchTab("BALANCE"));
+        JButton balanceBtn = GameUI.button("Balance Sheet", null, false, () -> switchTab("BALANCE"));
         JButton incomeBtn = GameUI.button("Income Statement", null, false, () -> switchTab("INCOME"));
         JButton journalBtn = GameUI.button("General Journal", null, false, () -> switchTab("JOURNAL"));
 
@@ -28,13 +30,13 @@ public class FinanceUI extends JPanel {
 
         topBar.add(tabButtons, BorderLayout.CENTER);
         add(topBar, BorderLayout.NORTH);
-        add(contentCard, BorderLayout.CENTER);
+        add(content, BorderLayout.CENTER);
         showBalanceSheet();
     }
 
     private void switchTab(String tab) {
         this.activeTab = tab;
-        contentCard.removeAll();
+        content.removeAll();
 
         switch (tab) {
             case "BALANCE" -> showBalanceSheet();
@@ -42,8 +44,8 @@ public class FinanceUI extends JPanel {
             case "JOURNAL" -> showGeneralJournal();
         }
 
-        contentCard.revalidate();
-        contentCard.repaint();
+        content.revalidate();
+        content.repaint();
     }
 
     private void showBalanceSheet() {
@@ -103,7 +105,7 @@ public class FinanceUI extends JPanel {
 
         columns.add(leftCol);
         columns.add(rightCol);
-        contentCard.add(columns);
+        content.add(columns);
     }
 
     private JLabel sectionTitle(String text) {
@@ -132,9 +134,7 @@ public class FinanceUI extends JPanel {
         LinkedHashMap<String, Double> incomes = new LinkedHashMap<>();
         LinkedHashMap<String, Double> expenses = new LinkedHashMap<>();
 
-        // 1. Scan journal entries using your exact Journal.java rules
         for (Transaction t : journal.getEntries()) {
-            if (t == null) continue;
             String debit = t.getDebit().toLowerCase();
             String credit = t.getCredit().toLowerCase();
             double value = t.getValue();
@@ -154,47 +154,46 @@ public class FinanceUI extends JPanel {
             }
         }
 
-        // 2. Build the UI using your right-aligned row() and totalRow() helpers
-        contentCard.add(sectionTitle("Income Statement"));
-        contentCard.add(Box.createVerticalStrut(14));
+        content.add(sectionTitle("Income Statement"));
+        content.add(Box.createVerticalStrut(14));
 
         // Revenue Section
         JLabel revHeader = GameUI.label("REVENUE", 16);
         revHeader.setAlignmentX(LEFT_ALIGNMENT);
-        contentCard.add(revHeader);
-        contentCard.add(Box.createVerticalStrut(6));
+        content.add(revHeader);
+        content.add(Box.createVerticalStrut(6));
 
         double totalRev = 0;
         if (incomes.isEmpty()) {
-            contentCard.add(row("No revenue recorded", 0.0));
+            content.add(row("No revenue recorded", 0.0));
         } else {
             for (var entry : incomes.entrySet()) {
                 totalRev += entry.getValue();
-                contentCard.add(row(Text.capitalize(entry.getKey()), entry.getValue()));
-                contentCard.add(Box.createVerticalStrut(6));
+                content.add(row(Text.capitalize(entry.getKey()), entry.getValue()));
+                content.add(Box.createVerticalStrut(6));
             }
         }
-        contentCard.add(totalRow("Total Revenues", totalRev));
-        contentCard.add(Box.createVerticalStrut(16));
+        content.add(totalRow("Total Revenues", totalRev));
+        content.add(Box.createVerticalStrut(16));
 
         // Expenses Section
         JLabel expHeader = GameUI.label("EXPENSES", 16);
         expHeader.setAlignmentX(LEFT_ALIGNMENT);
-        contentCard.add(expHeader);
-        contentCard.add(Box.createVerticalStrut(6));
+        content.add(expHeader);
+        content.add(Box.createVerticalStrut(6));
 
         double totalExp = 0;
         if (expenses.isEmpty()) {
-            contentCard.add(row("No expenses recorded", 0.0));
+            content.add(row("No expenses recorded", 0.0));
         } else {
             for (var entry : expenses.entrySet()) {
                 totalExp += entry.getValue();
-                contentCard.add(row(Text.capitalize(entry.getKey()), entry.getValue()));
-                contentCard.add(Box.createVerticalStrut(6));
+                content.add(row(Text.capitalize(entry.getKey()), entry.getValue()));
+                content.add(Box.createVerticalStrut(6));
             }
         }
-        contentCard.add(totalRow("Total Expenses", totalExp));
-        contentCard.add(Box.createVerticalStrut(16));
+        content.add(totalRow("Total Expenses", totalExp));
+        content.add(Box.createVerticalStrut(16));
 
         // Net Income / Net Loss
         double net = totalRev - totalExp;
@@ -205,36 +204,28 @@ public class FinanceUI extends JPanel {
                 if (c instanceof JLabel lbl) lbl.setForeground(GameUI.DEBT);
             }
         }
-        contentCard.add(netRow);
+        content.add(netRow);
     }
 
-
     private void showGeneralJournal() {
-        contentCard.add(sectionTitle("General Journal"));
-        contentCard.add(Box.createVerticalStrut(12));
+        content.add(sectionTitle("General Journal"));
+        content.add(Box.createVerticalStrut(12));
 
         List<Transaction> entries = journal.getEntries();
-        // Get transactions from the journal
 
         if (entries.isEmpty()) {
-            JLabel empty = GameUI.label("No journal entries recorded yet.", 17);
+            JLabel empty = GameUI.label("No journal entries recorded yet", 17);
             empty.setAlignmentX(LEFT_ALIGNMENT);
-            contentCard.add(empty);
+            content.add(empty);
             return;
         }
 
-        // Scrollable container for all journal transactions
         JPanel table = new JPanel();
         table.setOpaque(false);
         table.setLayout(new BoxLayout(table, BoxLayout.Y_AXIS));
-
-        // 1. Table Column Header Row
         table.add(journalHeaderRow());
         table.add(Box.createVerticalStrut(6));
-
-        // 2. Two-line accounting entry per Transaction (Debit line + indented Credit line)
         for (Transaction t : entries) {
-            if (t == null) continue;
             table.add(journalEntryBlock(t));
             table.add(Box.createVerticalStrut(6));
         }
@@ -246,7 +237,7 @@ public class FinanceUI extends JPanel {
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         scroll.setAlignmentX(LEFT_ALIGNMENT);
 
-        contentCard.add(scroll);
+        content.add(scroll);
     }
 
     private JPanel journalHeaderRow() {
