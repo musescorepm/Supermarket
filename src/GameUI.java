@@ -68,7 +68,7 @@ public class GameUI {
     static JButton button(String title, Icon icon, boolean primary, Runnable action) {
         JButton button = new JButton(title, icon) {
             @Override protected void paintComponent(Graphics g) {
-                Color fill = primary ? GREEN : Color.WHITE;
+                Color fill = primary || isSelected() ? GREEN : Color.WHITE;
                 if (getModel().isPressed())
                     fill = fill.darker();
                 else if (getModel().isRollover() || isFocusOwner())
