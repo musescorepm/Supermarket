@@ -1,5 +1,5 @@
 import javax.swing.*;
-import javax.swing.border.Border;
+import javax.swing.text.DefaultFormatter;
 import java.awt.*;
 import java.text.ParseException;
 import java.util.EnumMap;
@@ -30,6 +30,15 @@ public class InventoryUI extends JPanel {
     // --- INVENTORY ---
     private final JList<Item.Type> inventoryList = new JList<>(Item.Type.values());
     private final EnumMap<Item.Type, ImageIcon> inventoryIcons = new EnumMap<>(Item.Type.class);
+    private final JLabel inventoryImage = new JLabel();
+    private final JLabel inventoryName = GameUI.label("", 20);
+    private final JLabel inventoryMarketPrice = GameUI.label("", 16);
+    private final JLabel inventorySellingPrice = GameUI.label("", 16);
+    private final JLabel inventoryStock = GameUI.label("", 16);
+    private final JLabel inventoryShelf = GameUI.label("", 16);
+    private final JLabel profit = GameUI.label("", 16);
+    private final JSpinner newPrice = new JSpinner(new SpinnerNumberModel(1.0, 0.01, 999.99, 0.1));
+    private final JButton savePriceButton = GameUI.button("Save Price", null, true, this::savePrice);
 
     private class InventoryRow extends JPanel implements ListCellRenderer<Item.Type> {
         private final JLabel name = GameUI.label("", 15);
@@ -81,7 +90,10 @@ public class InventoryUI extends JPanel {
         cash.setHorizontalAlignment(SwingConstants.RIGHT);
         add(cash, BorderLayout.SOUTH);
 
+        // Select default items
         selectProduct(Item.Type.CUCUMBER);
+        inventoryList.setSelectedIndex(0);
+
         showBuyTab();
     }
 
@@ -151,13 +163,13 @@ public class InventoryUI extends JPanel {
         details.add(Box.createVerticalStrut(6));
 
         // Header
-        details.add(createProductHeader());
+        details.add(createHeader(productImage, productName, 64));
         details.add(Box.createVerticalStrut(8));
 
         // Info rows
         details.add(infoRow("Market Price", marketPrice));
         details.add(infoRow("Selling Price", sellingPrice));
-        details.add(infoRow("Stock", stock));
+        details.add(infoRow("In Stock", stock));
         quantity.addChangeListener(e -> updateTotal());
         details.add(infoRow("Quantity", quantity));
         details.add(infoRow("Total", total));
@@ -171,12 +183,12 @@ public class InventoryUI extends JPanel {
         return details;
     }
 
-    private JPanel createProductHeader() {
+    private JPanel createHeader(JLabel image, JLabel name, int height) {
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         header.setOpaque(false);
-        header.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
-        header.add(productImage);
-        header.add(productName);
+        header.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
+        header.add(image);
+        header.add(name);
         return header;
     }
 
@@ -201,6 +213,11 @@ public class InventoryUI extends JPanel {
         inventoryList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         inventoryList.setFixedCellHeight(48);
         inventoryList.setCellRenderer(new InventoryRow());
+        inventoryList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                refreshInventoryDetails();
+            }
+        });
         JScrollPane scroll = new JScrollPane(inventoryList);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setColumnHeaderView(createInventoryHeader());
@@ -209,9 +226,42 @@ public class InventoryUI extends JPanel {
 
     private JPanel createInventoryDetailsCard() {
         JPanel details = GameUI.card();
+        details.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
         details.setPreferredSize(new Dimension(250, 0));
+        details.add(Box.createVerticalStrut(6));
+
+        // Header
+        details.add(createHeader(inventoryImage, inventoryName, 48));  // Less height to make it fit
+        details.add(Box.createVerticalStrut(8));
+
+        // Info rows
+        details.add(infoRow("Market Price", inventoryMarketPrice));
+        details.add(infoRow("Selling Price", inventorySellingPrice));
+        details.add(infoRow("In Stock", inventoryStock));
+        details.add(infoRow("On shelves", inventoryShelf));
+        details.add(Box.createVerticalStrut(12));
+
+        // New price (always display 2 decimals)
+        newPrice.setEditor(new JSpinner.NumberEditor(newPrice, "0.00"));
+        newPrice.addChangeListener(e -> updateProfit());
+        details.add(infoRow("New Price", newPrice));
+        details.add(infoRow("Profit", profit));details.add(Box.createVerticalStrut(6));
+
+        // NOTE: Update the spinner value immediately when valid input is typed
+        // This allows typed price to be immediately used for updating profit
+        JSpinner.NumberEditor editor = (JSpinner.NumberEditor) newPrice.getEditor();
+        DefaultFormatter formatter = (DefaultFormatter) editor.getTextField().getFormatter();
+        formatter.setCommitsOnValidEdit(true);
+
+        savePriceButton.setMaximumSize(new Dimension(150, 36));
+        savePriceButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        details.add(savePriceButton);
+
         return details;
     }
+
+    // NOTE: Big refresh after these two methods!
+    // Otherwise, the data may not be synced!
 
     private void purchase() {
         try {
@@ -227,19 +277,70 @@ public class InventoryUI extends JPanel {
         }
     }
 
+    private void savePrice() {
+        try {
+            newPrice.commitEdit();
+        } catch (ParseException e) {
+            return;
+        }
+
+        Item.Type type = inventoryList.getSelectedValue();
+        if (type == null) return;
+
+        double price = ((Number) newPrice.getValue()).doubleValue();
+        price = (double) Math.round(price * 100) / 100;
+        supermarket.setSellPrice(type, price);
+        refresh();
+    }
+
     private void updateTotal() {
         int amount = (int) quantity.getValue();
         double cost = selectedType.getMarketPrice() * amount;
         total.setText("$%,.2f".formatted(cost));
     }
 
-    private void refreshDetails() {
+    private void updateProfit() {
+        Item.Type type = inventoryList.getSelectedValue();
+        if (type == null) return;
+
+        double price = ((Number) newPrice.getValue()).doubleValue();
+        price = (double) Math.round(price * 100) / 100;
+
+        // Same price, no need to save
+        savePriceButton.setEnabled(Math.abs(price - supermarket.getSellPrice(type)) >= 0.01);
+
+        double d = (double) Math.round((price - type.getMarketPrice()) * 100) / 100;
+        if (d > 0) profit.setText("+$%,.2f".formatted(d));
+        else if (d < 0) profit.setText("-$%,.2f".formatted(-d));
+        else profit.setText("$0.00");
+
+        // Show different color base on profit
+        if (d >= price * 0.2) profit.setForeground(GameUI.ACCENT);
+        else if (d >= 0)      profit.setForeground(GameUI.MUTED);
+        else                  profit.setForeground(GameUI.DEBT);
+    }
+
+    private void refreshBuyDetails() {
         productImage.setIcon(productIcon(selectedType, 64));
         productName.setText(selectedType.toString());
         marketPrice.setText("$%,.2f".formatted(selectedType.getMarketPrice()));
         sellingPrice.setText("$%,.2f".formatted(supermarket.getSellPrice(selectedType)));
         stock.setText(Integer.toString(supermarket.getStock(selectedType)));
         updateTotal();
+    }
+
+    private void refreshInventoryDetails() {
+        Item.Type type = inventoryList.getSelectedValue();
+        if (type == null) return;
+
+        inventoryImage.setIcon(productIcon(type, 48));
+        inventoryName.setText(type.toString());
+        inventoryMarketPrice.setText("$%,.2f".formatted(type.getMarketPrice()));
+        inventorySellingPrice.setText("$%,.2f".formatted(supermarket.getSellPrice(type)));
+        inventoryStock.setText(Integer.toString(supermarket.getStock(type)));
+        inventoryShelf.setText(Integer.toString(supermarket.getShelfStock(type)));
+        newPrice.setValue(supermarket.getSellPrice(type));
+        updateProfit();
     }
 
     private void selectProduct(Item.Type type) {
@@ -250,7 +351,7 @@ public class InventoryUI extends JPanel {
         selectedType = type;
         productButtons.get(type).setSelected(true);
 
-        refreshDetails();
+        refreshBuyDetails();
     }
 
     private void showBuyTab() {
@@ -273,7 +374,8 @@ public class InventoryUI extends JPanel {
             cash.setText("Cash: -$%,.2f".formatted(-balance));
         cash.setForeground(balance >= 0 ? GameUI.INK : GameUI.DEBT);
         inventoryList.repaint();
-        refreshDetails();
+        refreshBuyDetails();
+        refreshInventoryDetails();
     }
 
     void open(Component parent) {

@@ -10,6 +10,7 @@ public class GameUI {
     static final Color MUTED = new Color(0x50726E);
     static final Color ACCENT = new Color(0x08786B);
     static final Color SELECTED = new Color(0xDDF5DA);
+    static final Color DISABLED = new Color(0xDDE5E2);
 
     private GameUI() {}
 
@@ -69,7 +70,9 @@ public class GameUI {
         JButton button = new JButton(title, icon) {
             @Override protected void paintComponent(Graphics g) {
                 Color fill = primary || isSelected() ? GREEN : Color.WHITE;
-                if (getModel().isPressed())
+                if (!isEnabled())
+                    fill = DISABLED;  // Add disabled
+                else if (getModel().isPressed())
                     fill = fill.darker();
                 else if (getModel().isRollover() || isFocusOwner())
                     fill = new Color(0xC5F5BE);
@@ -84,6 +87,12 @@ public class GameUI {
         button.setFont(font(18));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.addActionListener(_ -> action.run());
+        // Hand cursor when enabled
+        button.addPropertyChangeListener("enabled", e -> {
+            button.setCursor(Cursor.getPredefinedCursor(
+                    button.isEnabled() ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR
+            ));
+        });
         return button;
     }
 
