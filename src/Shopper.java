@@ -1,7 +1,7 @@
-import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import javax.swing.*;
 
 
 public class Shopper extends JPanel {
@@ -87,11 +87,7 @@ public class Shopper extends JPanel {
         int width = height * sprite.getWidth() / sprite.getHeight();
         scene.drawImage(sprite, x - width / 2, y - height, width, height, null);
     }
-
-
-
-
-    }
+}
 
 
 
