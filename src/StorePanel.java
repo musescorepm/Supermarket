@@ -10,6 +10,7 @@ public class StorePanel extends JPanel {
     private final JLabel cash = GameUI.label("", 21);
     private final JLabel storeName = GameUI.label("", 25);
     private final Shopper floor;
+    private final EmployeeUI floor2;
 
     public StorePanel(Art art, Supermarket supermarket, Game game) {
         super(new BorderLayout());
@@ -17,7 +18,17 @@ public class StorePanel extends JPanel {
         setBackground(GameUI.CREAM);
         add(statusBar(art), BorderLayout.NORTH);
         floor = new Shopper(art,supermarket);
-        add(floor, BorderLayout.CENTER);
+        floor2 = new EmployeeUI(art,supermarket);
+        JPanel layers = new JPanel() {
+            @Override
+            public boolean isOptimizedDrawingEnabled() {
+                return false;
+            }
+        };
+        layers.setLayout(new OverlayLayout(layers));
+        layers.add(floor2);   // This only draws the employees
+        layers.add(floor);    // This draws the customers, backgrounds
+        add(layers, BorderLayout.CENTER);
         supermarket.onShelvesChanged(floor::repaint);
         add(controlBar(art, game), BorderLayout.SOUTH);
         supermarket.onStatusChanged(this::refreshStatus);

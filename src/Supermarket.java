@@ -440,6 +440,7 @@ public class Supermarket {
         }
     }
 
+
     public void increaseRating() {            // INCREASE THE RATING BASED ON HOW GOOD THE EMPLOYEE IS
         for (Employee e : hiring.getEmployees()) {
 
