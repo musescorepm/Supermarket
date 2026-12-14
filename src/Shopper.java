@@ -32,38 +32,16 @@ public class Shopper extends JPanel {
     // The amount of tiles the customers walk each time, changes direction when too close to the wall
     public void step(double[] shopper) {
         int d = (int) shopper[2];
-        double[][] shelves = {{1.5, 3.1}, {4.2, 6.1}, {7.1, 8.9}, {13.1, 14.9}, {16, 17.7}, {18.9, 20.6}};
         shopper[0] += DX[d] * 0.05;
         shopper[1] += DY[d] * 0.05;
         shopper[3]++;
 
         boolean hitWall = shopper[0] < 0.5 || shopper[0] > 21.5 || (shopper[1] > 7.5 && d == 0) || shopper[1] < 1;
-
-        boolean inShelf = false;
-        for (double[] l : shelves) {
-            if (shopper[1] > 1 && shopper[1] < 6) {
-                if (shopper[0]>l[0] && shopper[0]<l[1]) {
-                    inShelf = true;
-                    break;
-                }
-            }
-        }
-
         if (hitWall || shopper[1] < 7.8 && Math.random() < 0.01) {
             shopper[0] = Math.clamp(shopper[0], 0.5, 21.5);
             shopper[1] = Math.max(shopper[1], 1);
             shopper[2] = (int) (Math.random() * 4);
-        }
-        if (inShelf & !hitWall) {
-            shopper[0] -= DX[d] * 0.05;
-            shopper[1] -= DY[d] * 0.05;
-            switch ((int) shopper[2]) {
-                case 0 -> shopper[2] = 1;
-                case 1 -> shopper[2] = 0;
-                case 2 -> shopper[2] = 3;
-                case 3 -> shopper[2] = 2;
-                default -> {}
-            }
+
         }
     }
     @Override
