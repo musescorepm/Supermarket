@@ -1,22 +1,21 @@
 import java.util.ArrayList;
 import java.util.EnumMap;
-
 import tool.Console;
 import tool.Log;
 
 public class Supermarket {
     private static final int INIT_SHELVES = 3;
-    public static final int MAX_SHELVES = 24;
+    public static final int MAX_SHELVES = 40;
     public static final int SHELF_CAPACITY = 20;
     private static final double WEEKLY_TAX_RATE = 0.10;
 
     private final Announcement announcements = new Announcement();
     private int purchasedShelves;
     private double weeklyProfit;
-    private String name = "";
     private int day = 1;
     private double balance = -50_000.0;
     private double rating = 3.;
+    private double cleanliness = 100;  // 0-100
     private int popularity = 0;
     private final ArrayList<Item> shelves = new ArrayList<>();
     private final Journal journal = new Journal();
@@ -24,37 +23,18 @@ public class Supermarket {
     private final EnumMap<Item.Type, Double> sellPrice = new EnumMap<>(Item.Type.class);
     private final EnumMap<Item.Type, Integer> priceSkips = new EnumMap<>(Item.Type.class);
 
-    private Runnable statusChanged = () -> {};
-    private Runnable shelvesChanged = () -> {};
-
     public Supermarket() {
-        journal.addEntry(new Transaction("Opening debt", "Cash", -balance, getDay()));
+        journal.addEntry(new Transaction("Opening debt", "Cash", 50_000, 0));
         for (int i = 0; i < INIT_SHELVES; i++) shelves.add(new Item());
         for (Item.Type type : Item.Type.values()) {
             sellPrice.put(type, type.getMarketPrice());
         }
     }
 
-    public Supermarket(double rating) {
+    public Supermarket(double rating, int cleanliness) {
         this();
         this.rating = rating;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-        statusChanged.run();
-    }
-
-    void onStatusChanged(Runnable listener) {
-        statusChanged = listener;
-    }
-
-    void onShelvesChanged(Runnable listener) {
-        shelvesChanged = listener;
+        this.cleanliness = cleanliness;
     }
 
     public double getBalance() {
@@ -72,7 +52,6 @@ public class Supermarket {
     public void addCash(double dollars) {
         balance += dollars;
         journal.addEntry(new Transaction("Cash", "Capital", dollars, day));
-        statusChanged.run();
     }
 
     public Announcement getAnnouncements() {
@@ -89,14 +68,12 @@ public class Supermarket {
             }
         }
         priceSkips.clear();
-        if (day % 7 == 0)
-            collectWeeklyTax();
+        if (day % 7 == 0) collectWeeklyTax();
         day++;
-        statusChanged.run();
     }
 
     private void collectWeeklyTax() {
-        double tax = Math.max(0, weeklyProfit) * WEEKLY_TAX_RATE;
+        double tax = Math.round(Math.max(0, weeklyProfit) * WEEKLY_TAX_RATE * 100) / 100.0;
         if (tax > 0) {
             balance -= tax;
             journal.addEntry(new Transaction("Income Tax Expense", "Cash", tax, day));
@@ -114,11 +91,14 @@ public class Supermarket {
         weeklyProfit += sales - cost;
         journal.addEntry(new Transaction("Cash", "Sales Income", sales, day));
         journal.addEntry(new Transaction("Cost of Goods Sold", "Merchandise Inventory", cost, day));
-        statusChanged.run();
     }
 
     public double getRating() {
         return rating;
+    }
+
+    public double getCleanliness() {
+        return cleanliness;
     }
 
     public int getPopularity() {
@@ -148,16 +128,6 @@ public class Supermarket {
         return sellPrice.get(type);
     }
 
-    public int getShelfStock(Item.Type type) {
-        int total = 0;
-        for (Item shelf : shelves) {
-            if (type == shelf.getType()) {
-                total += shelf.getAmount();
-            }
-        }
-        return total;
-    }
-
     public boolean purchaseItems(Item item) {
         if (!addStock(item)) {
             return false;
@@ -165,7 +135,6 @@ public class Supermarket {
         double cost = item.getType().getMarketPrice() * item.getAmount();
         balance -= cost;
         journal.addEntry(new Transaction("Merchandise Inventory", "Cash", cost, day));
-        statusChanged.run();
         return true;
     }
 
@@ -186,14 +155,12 @@ public class Supermarket {
         balance -= price;
         journal.addEntry(new Transaction("Equipment", "Cash", price, day));
         purchasedShelves++;
-        statusChanged.run();
         return true;
     }
 
     public boolean newShelf() {
         if (countShelves() >= MAX_SHELVES) return false;
         shelves.add(new Item());
-        shelvesChanged.run();
         return true;
     }
 
@@ -207,7 +174,6 @@ public class Supermarket {
 
         shelves.set(shelfIndex, new Item(type, shelf.getAmount() + quantity));
         stock.put(type, getStock(type) - quantity);
-        shelvesChanged.run();
         return true;
     }
 
@@ -216,7 +182,6 @@ public class Supermarket {
         Item shelf = shelves.get(shelfIndex);
         if (shelf.isEmpty() || !addStock(shelf)) return false;
         shelves.set(shelfIndex, new Item());
-        shelvesChanged.run();
         return true;
     }
 
@@ -225,7 +190,6 @@ public class Supermarket {
         Item shelf = shelves.get(shelfIndex);
         if (amount <= 0 || shelf.getAmount() < amount) return null;
         shelf.changeAmount(-amount);
-        shelvesChanged.run();
         return new Item(shelf.getType(), amount);
     }
 
@@ -277,7 +241,6 @@ public class Supermarket {
         double change = (averageSatisfaction - 60) / 100;
         rating = Math.clamp(rating + change * 0.4, 1.0, 5.0);
         popularity = Math.clamp(popularity + (int) Math.round(change * 25), 0, 100);
-        statusChanged.run();
     }
 
     public void addPriceSkips(Item.Type type) {

@@ -3,22 +3,15 @@ import tool.Text;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 
 public class Journal {
     private final ArrayList<Transaction> journal = new ArrayList<>();
-    public double mi = 0, cash = -50000, ar = 0, building = 0, land = 0, equipment = 0, supplies = 0;
-    public double loan = 0, mortgage = 0, ap = 0, value = 0;
 
     public Journal() {
     }
 
     public void addEntry(Transaction t) {
         journal.add(t);
-    }
-
-    public List<Transaction> getEntries() {
-        return List.copyOf(journal);
     }
 
     public void printJournal() {
@@ -36,6 +29,7 @@ public class Journal {
     public void printBalanceSheet() {
         String[] veg = {"cucumber", "carrot", "tomato", "potato", "white cabbage", "pumpkin", "wheat", "beet root", "beetroot", "sugar cane", "apple", "watermelon", "orange", "strawberry", "blueberry"};
         String debit, credit;
+        double mi=0, cash=0, ar=0, building=0, land=0, equipment=0, supplies=0, loan=0, mortgage=0, ap=0, value;
         // Assets: Merchandise Inventory, Cash, Accounts Receivable, Building, Land, Equipment, Supplies
         // Liabilities: Bank Loan, Mortgage, Accounts Payable
         for (Transaction t: journal) {
@@ -192,6 +186,4 @@ public class Journal {
         String label = net >= 0 ? "Net Income" : "Net Loss";
         Log.println(net >= 0 ? Log.LIGHT_GREEN : Log.LIGHT_RED, "%-37s%9.2f".formatted(label, net));
     }
-
-    
 }

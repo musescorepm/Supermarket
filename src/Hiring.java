@@ -32,12 +32,6 @@ public class Hiring {
         return employee;
     }
 
-    public Employee fireEmployee(int employeeIndex) {
-        Employee employee = employees.remove(employeeIndex);
-        candidates.add(employee);
-        return employee;
-    }
-
     public void openMenu() {
         while (true) {
             Log.println();
