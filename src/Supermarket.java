@@ -9,6 +9,7 @@ public class Supermarket {
     public static final int MAX_SHELVES = 24;
     public static final int SHELF_CAPACITY = 20;
     private static final double WEEKLY_TAX_RATE = 0.10;
+    private final Hiring hiring = new Hiring();
 
     private final Announcement announcements = new Announcement();
     private int purchasedShelves;
@@ -91,8 +92,10 @@ public class Supermarket {
         priceSkips.clear();
         if (day % 7 == 0)
             collectWeeklyTax();
+        employeesWork();
         day++;
         statusChanged.run();
+        increaseRating();
     }
 
     private void collectWeeklyTax() {
@@ -264,6 +267,9 @@ public class Supermarket {
         }
         return false;
     }
+    public void setRating(int r) {
+        rating = r;
+    }
 
     public boolean hasOnShelf(Item.Type type) {
         return findShelf(type) >= 0;
@@ -415,6 +421,34 @@ public class Supermarket {
                     Log.error("Invalid choice");
                     Console.pass();
                 }
+            }
+        }
+    }
+    public Hiring getHiring() {
+        return hiring;
+    }
+    public void employeesWork() {       // WHAT HAPPENS AT THE END OF THE DAY
+        for (Employee e : hiring.getEmployees()) {
+            balance -= e.getSalary();
+
+            switch (e.getType()) {
+                case CASHIER: e.setSkillLevel(e.getSkillLevel() + 1); break;
+                case SECURITY: e.setSkillLevel(e.getSkillLevel() + 1); break;
+                case RESTOCKER: e.setSkillLevel(e.getSkillLevel() + 1); break;
+                case CLEANER: e.setSkillLevel(e.getSkillLevel() + 1); break;
+            }
+        }
+    }
+
+    public void increaseRating() {            // INCREASE THE RATING BASED ON HOW GOOD THE EMPLOYEE IS
+        for (Employee e : hiring.getEmployees()) {
+
+            double skill = e.getSkillLevel();
+            switch (e.getType()) {
+                case CASHIER: setRating((int) (rating + (skill * 0.5))); break;     // BETTER CASHIER
+                case SECURITY: setRating((int) (rating + (skill * 0.5))); break;     // SAFER STORE
+                case RESTOCKER: setRating((int) (rating + (skill * 0.5))); break;   // MORE THINGS
+                case CLEANER: setRating((int) (rating + (skill * 0.5))); break;    // CLEANER STORE
             }
         }
     }

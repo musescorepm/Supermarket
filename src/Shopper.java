@@ -26,7 +26,10 @@ public class Shopper extends JPanel {
     }
     // The customer starts at 11,8.5, which is the door
     public void addShopper() {
-        shoppers.add(new double[]{11, 8.5, 3, 0});   // Index 0 refers the left-right position, index 1 refers to the up-down position, index 2 refers to its direction (up,down.left,right), index 3 refers to the frame it has walked
+        shoppers.add(new double[]{11, 8.5, 3, 0});   // Index 0 refers the left-right position,
+        // index 1 refers to the up-down position,
+        // index 2 refers to its direction (up,down.left,right),
+        // index 3 refers to the frame it has walked
     }
 
     // The amount of tiles the customers walk each time, changes direction when too close to the wall
