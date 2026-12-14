@@ -7,7 +7,7 @@ public class Game {
     private final InventoryUI inventory = new InventoryUI(supermarket, art);
     private final MessagesUI messages = new MessagesUI(supermarket.getAnnouncements());
     private final FinanceUI finance = new FinanceUI(supermarket.getJournal());
-    private final HiringUI hiring = new HiringUI(new Hiring());
+    private final HiringUI hiring = new HiringUI(supermarket.getHiring());
     private final CardLayout stages = new CardLayout();
     private final JPanel screens = new JPanel(stages);
     private final TitlePanel title = new TitlePanel(art, this::startGame);
