@@ -17,6 +17,8 @@ public class EmployeeUI extends JPanel {
         this.art = art;
         this.supermarket = supermarket;
 
+        setOpaque(false);
+
         new Timer(30, e ->{
             for (double[] employee: employees ) step(employee);
             repaint();

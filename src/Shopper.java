@@ -1,4 +1,6 @@
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import javax.swing.*;
@@ -18,7 +20,12 @@ public class Shopper extends JPanel {
         this.art = art;
         this.supermarket = supermarket;
 
-        // Click the ground
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                handleMouseClick(e.getX(), e.getY());
+            }
+        });
 
         new Timer(30, e ->{
             for (double[] shopper : shoppers ) step(shopper);
@@ -95,7 +102,7 @@ public class Shopper extends JPanel {
         scene.drawImage(sprite, x - width / 2, y - height, width, height, null);
     }
 
-    private void onMouseClick(int x, int y) {
+    private void handleMouseClick(int x, int y) {
         int stack = ShelfRenderer.PER_STACK;
         double col = (double) x * art.interior.getWidth() / getWidth();
         double row = (double) y * art.interior.getHeight() / getHeight();

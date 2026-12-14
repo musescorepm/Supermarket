@@ -19,7 +19,7 @@ public class Submenu extends JPanel {
     }
 
     static void open(Component parent, String title, Icon icon, JPanel content) {
-        open(content, title, icon, content, 800, 540);
+        open(parent, title, icon, content, 800, 540);
     }
 
     static void open(Component parent, String title, Icon icon, JPanel content, int width, int height) {
