@@ -5,7 +5,6 @@ import javax.swing.*;
 
 
 public class Shopper extends JPanel {
-
     private static final Art.Pose[] CYCLE = {Art.Pose.STEP_A, Art.Pose.IDLE, Art.Pose.STEP_B, Art.Pose.IDLE};
     private static final int DX[] = {0,-1,1,0};
     private static final int DY[] = {1,0,0,-1};
@@ -19,11 +18,14 @@ public class Shopper extends JPanel {
         this.art = art;
         this.supermarket = supermarket;
 
+        // Click the ground
+
         new Timer(30, e ->{
             for (double[] shopper : shoppers ) step(shopper);
             repaint();
         }).start();
     }
+
     // The customer starts at 11,8.5, which is the door
     public void addShopper() {
         shoppers.add(new double[]{11, 8.5, 3, 0});   // Index 0 refers the left-right position,
@@ -69,7 +71,7 @@ public class Shopper extends JPanel {
             }
         }
     }
-    
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -82,6 +84,7 @@ public class Shopper extends JPanel {
             drawSprite(scene, sprite,shopper[0],shopper[1]);
         }
     }
+
     private void drawSprite(Graphics2D scene, BufferedImage sprite, double column, double row) {
         double sx = (double) getWidth() / art.interior.getWidth();
         double sy = (double) getHeight() / art.interior.getHeight();
@@ -91,7 +94,30 @@ public class Shopper extends JPanel {
         int width = height * sprite.getWidth() / sprite.getHeight();
         scene.drawImage(sprite, x - width / 2, y - height, width, height, null);
     }
+
+    private void onMouseClick(int x, int y) {
+        int stack = ShelfRenderer.PER_STACK;
+        double col = (double) x * art.interior.getWidth() / getWidth();
+        double row = (double) y * art.interior.getHeight() / getHeight();
+
+        for (int first = 0; first <= supermarket.countShelves(); first += stack) {
+            int slots = Math.min(stack, supermarket.countShelves() + 1 - first);
+            int startX = ShelfRenderer.CENTERS[first / stack] - 54;
+            int startY = 130, width = 108;
+            int height = slots * ShelfRenderer.SLOT_HEIGHT;
+            if (startX <= x && x < startY + width && startY <= y && y < startY + height) {
+                int idx = first * stack + (y - startY) / height;
+                if (idx < supermarket.countShelves()) {
+                    System.out.println("New shelf!");
+                }
+                else {
+                    System.out.println("Shelf %d".formatted(idx));
+                }
+            }
+        }
+    }
 }
+
 
 
 

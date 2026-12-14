@@ -19,6 +19,10 @@ public class Submenu extends JPanel {
     }
 
     static void open(Component parent, String title, Icon icon, JPanel content) {
+        open(content, title, icon, content, 800, 540);
+    }
+
+    static void open(Component parent, String title, Icon icon, JPanel content, int width, int height) {
         JRootPane root = SwingUtilities.getRootPane(parent);
         Component previous = root.getGlassPane();
         if (previous.isVisible()) return;
@@ -35,7 +39,7 @@ public class Submenu extends JPanel {
         };
 
         JPanel panel = new JPanel(new BorderLayout(0, 16));
-        panel.setPreferredSize(new Dimension(800, 540));
+        panel.setPreferredSize(new Dimension(width, height));
         panel.setBackground(GameUI.CREAM);
         panel.setBorder(BorderFactory.createEmptyBorder(16, 24, 24, 24));
 

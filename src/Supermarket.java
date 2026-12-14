@@ -195,7 +195,7 @@ public class Supermarket {
 
     public boolean newShelf() {
         if (countShelves() >= MAX_SHELVES) return false;
-        shelves.add(new Item());
+        shelves.add(new Item(Item.Type.CUCUMBER));  // Default shelf type
         shelvesChanged.run();
         return true;
     }

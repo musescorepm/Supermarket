@@ -1,9 +1,9 @@
 import java.awt.*;
 
 final class ShelfRenderer {
-    private static final int[] CENTERS = {200, 440, 675, 1157, 1392, 1632};
-    private static final int PER_STACK = 4;
-    private static final int SLOT_HEIGHT = 92;
+    public static final int[] CENTERS = {200, 440, 675, 1157, 1392, 1632};
+    public static final int PER_STACK = 4;
+    public static final int SLOT_HEIGHT = 92;
 
     static void draw(Graphics2D scene, Art art, Supermarket market, int width, int height) {
         Graphics2D g = (Graphics2D) scene.create();

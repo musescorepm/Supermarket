@@ -5,6 +5,9 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Art {
     public final BufferedImage exterior = load("exterior.png");
@@ -20,6 +23,10 @@ public class Art {
 
     public enum Direction { DOWN, LEFT, RIGHT, UP }
     public enum Pose { IDLE, STEP_A, STEP_B, CARRY_IDLE, CARRY_STEP_A, CARRY_STEP_B }
+
+    private record IconStatusKey(Item.Type status, int code) { }
+
+    private final Map<IconStatusKey, ImageIcon> itemIcons = new HashMap<>();
 
     public BufferedImage item(Item.Type type) {
         return items[type.ordinal()];
@@ -77,5 +84,17 @@ public class Art {
         int size = icons.getWidth() / 2;
         BufferedImage tile = icons.getSubimage(column * size, row * size, size, size);
         return new ImageIcon(tile.getScaledInstance(48, 48, Image.SCALE_SMOOTH));
+    }
+
+    public ImageIcon getItemIcon(Item.Type type, int size) {
+        IconStatusKey key = new IconStatusKey(type, size);
+        if (itemIcons.containsKey(key)) {
+            return itemIcons.get(key);
+        }
+        Image image = item(type);
+        Image scaled = image.getScaledInstance(size, size, Image.SCALE_SMOOTH);
+        ImageIcon icon = new ImageIcon(scaled);
+        itemIcons.put(key, icon);
+        return icon;
     }
 }

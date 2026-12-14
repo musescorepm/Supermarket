@@ -29,7 +29,6 @@ public class InventoryUI extends JPanel {
 
     // --- INVENTORY ---
     private final JList<Item.Type> inventoryList = new JList<>(Item.Type.values());
-    private final EnumMap<Item.Type, ImageIcon> inventoryIcons = new EnumMap<>(Item.Type.class);
     private final JLabel inventoryImage = new JLabel();
     private final JLabel inventoryName = GameUI.label("", 20);
     private final JLabel inventoryMarketPrice = GameUI.label("", 16);
@@ -66,7 +65,7 @@ public class InventoryUI extends JPanel {
             setBackground(selected ? GameUI.SELECTED : Color.WHITE);
             name.setText(type.toString());
             // Cache the icons to improve performance
-            name.setIcon(inventoryIcons.computeIfAbsent(type, t -> productIcon(t, 32)));
+            name.setIcon(art.getItemIcon(type, 32));
             stock.setText(Integer.toString(supermarket.getStock(type)));
             shelf.setText(Integer.toString(supermarket.getShelfStock(type)));
             price.setText("$%,.2f".formatted(supermarket.getSellPrice(type)));
@@ -121,18 +120,12 @@ public class InventoryUI extends JPanel {
         return inventory;
     }
 
-    private ImageIcon productIcon(Item.Type type, int size) {
-        Image image = art.item(type);
-        Image scaled = image.getScaledInstance(size, size, Image.SCALE_SMOOTH);
-        return new ImageIcon(scaled);
-    }
-
     private JPanel createProductGrid() {
         JPanel grid = new JPanel(new GridLayout(4, 4, 12, 12));
         grid.setOpaque(false);
 
         for (Item.Type type : Item.Type.values()) {
-            ImageIcon icon = productIcon(type, 48);
+            ImageIcon icon = art.getItemIcon(type, 48);
             JButton button = GameUI.button("", icon, false, () -> {
                 selectProduct(type);
             });
@@ -321,7 +314,7 @@ public class InventoryUI extends JPanel {
     }
 
     private void refreshBuyDetails() {
-        productImage.setIcon(productIcon(selectedType, 64));
+        productImage.setIcon(art.getItemIcon(selectedType, 64));
         productName.setText(selectedType.toString());
         marketPrice.setText("$%,.2f".formatted(selectedType.getMarketPrice()));
         sellingPrice.setText("$%,.2f".formatted(supermarket.getSellPrice(selectedType)));
@@ -333,7 +326,7 @@ public class InventoryUI extends JPanel {
         Item.Type type = inventoryList.getSelectedValue();
         if (type == null) return;
 
-        inventoryImage.setIcon(productIcon(type, 48));
+        inventoryImage.setIcon(art.getItemIcon(type, 48));
         inventoryName.setText(type.toString());
         inventoryMarketPrice.setText("$%,.2f".formatted(type.getMarketPrice()));
         inventorySellingPrice.setText("$%,.2f".formatted(supermarket.getSellPrice(type)));
