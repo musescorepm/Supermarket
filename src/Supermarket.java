@@ -148,6 +148,16 @@ public class Supermarket {
         return sellPrice.get(type);
     }
 
+    public int getShelfStock(Item.Type type) {
+        int total = 0;
+        for (Item shelf : shelves) {
+            if (type == shelf.getType()) {
+                total += shelf.getAmount();
+            }
+        }
+        return total;
+    }
+
     public boolean purchaseItems(Item item) {
         if (!addStock(item)) {
             return false;

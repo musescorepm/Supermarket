@@ -4,6 +4,7 @@ import java.awt.*;
 public class Game {
     private final Art art = new Art();
     private final Supermarket supermarket = new Supermarket();
+    private final InventoryUI inventory = new InventoryUI(supermarket, art);
     private final MessagesUI messages = new MessagesUI(supermarket.getAnnouncements());
     private final FinanceUI finance = new FinanceUI(supermarket.getJournal());
     private final HiringUI hiring = new HiringUI(new Hiring());
@@ -37,7 +38,7 @@ public class Game {
     private void startGame(String name) {
         // DEMO: Remove all demos after!
         // Supply all six racks until the store has a shelf purchase screen.
-        for (int i = supermarket.countShelves(); i < Supermarket.MAX_SHELVES; i++)
+        for (int i = supermarket.countShelves(); i < Supermarket.MAX_SHELVES - 10; i++)
             supermarket.newShelf();
         supermarket.setName(name);
         supermarket.getAnnouncements().addMessage(new Message(supermarket.getDay(), "Tim", "Message", "Welcome",
@@ -47,6 +48,10 @@ public class Game {
 
     private void enterStore() {
         stages.show(screens, "store");
+    }
+
+    void showInventory() {
+        inventory.open(store);
     }
 
     void showMessages() {

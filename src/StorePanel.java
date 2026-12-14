@@ -98,9 +98,11 @@ public class StorePanel extends JPanel {
     }
 
     private JPanel controlBar(Art art, Game game) {
-        JPanel controls = new JPanel(new GridLayout(1, 4, 14, 0));
+        JPanel controls = new JPanel(new GridLayout(1, 5, 14, 0));
         controls.setOpaque(false);
         controls.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
+        // TODO: Add a new icon for inventory
+        controls.add(GameUI.button("Inventory", art.leaf, false, game::showInventory));
         controls.add(GameUI.button("Messages", art.messages, false, game::showMessages));
         controls.add(GameUI.button("Finance", art.finance, false, game::showFinance));
         controls.add(GameUI.button("Hiring", art.hiring, false, game::showHiring));
