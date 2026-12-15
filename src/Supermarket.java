@@ -295,6 +295,7 @@ public class Supermarket {
     public void employeesWork() {       // WHAT HAPPENS AT THE END OF THE DAY
         for (Employee e : hiring.getEmployees()) {
             balance -= e.getSalary();
+            journal.addEntry(new Transaction("Salary Expense", "Cash", e.getSalary(), day));
 //            I don't think their skill level should change
 //            switch (e.getType()) {
 //                case CASHIER: e.setSkillLevel(e.getSkillLevel() + 1); break;
