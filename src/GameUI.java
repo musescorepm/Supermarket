@@ -16,7 +16,7 @@ public class GameUI {
     private GameUI() {}
 
     static void animate(JPanel panel, ActionListener step) {
-        new Timer(30, step);
+        new Timer(30, step).start();
     }
 
     static JPanel exterior(Art art, JPanel panel) {
