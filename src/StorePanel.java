@@ -60,6 +60,30 @@ public class StorePanel extends JPanel {
         double balance = supermarket.getBalance();
         cash.setText((balance < 0 ? "-$" : "$") + "%,.2f".formatted(Math.abs(balance)));
         cash.setForeground(balance < 0 ? GameUI.DEBT : GameUI.INK);
+
+        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+
+        if (supermarket.getBalance() < -100000) {
+            JPanel glass = (JPanel) frame.getGlassPane();
+            glass.removeAll();
+            glass.setLayout(new GridBagLayout());
+            glass.setOpaque(false);
+
+            ImageIcon rawIcon = new ImageIcon("art/lose.png");
+            Image scaledImg = rawIcon.getImage().getScaledInstance(1280, 800, Image.SCALE_SMOOTH);
+            JLabel lose = new JLabel(new ImageIcon(scaledImg));
+            glass.add(lose);
+
+            glass.setVisible(true);
+            glass.requestFocusInWindow();
+            glass.revalidate();
+            glass.repaint();
+
+            JOptionPane.showMessageDialog(frame, "You lose!");
+        } else if (supermarket.getRating() == 5) {
+            JOptionPane.showMessageDialog(frame, "You Win!");
+        }
+
     }
 
     private JPanel statusBar(Art art) {
