@@ -53,6 +53,12 @@ public class FinanceUI extends JPanel {
         incomeBtn.setSelected(false);
         journalBtn.setSelected(false);
 
+        // 1. Clear old components from previous views (Journal / Income Statement)
+        content.removeAll();
+
+        // 2. Recalculate account totals so the fields have up-to-date numbers
+        journal.calculateBalances();
+
         JPanel columns = new JPanel(new GridLayout(1, 2, 32, 0));
         columns.setOpaque(false);
         columns.setAlignmentX(LEFT_ALIGNMENT);
@@ -78,7 +84,8 @@ public class FinanceUI extends JPanel {
         leftCol.add(Box.createVerticalStrut(8));
         leftCol.add(row("Land", journal.land));
 
-        double totalAssets = journal.mi + journal.cash + journal.ar + journal.supplies+ journal.building + journal.equipment + journal.land;
+        double totalAssets = journal.mi + journal.cash + journal.ar + journal.supplies
+                        + journal.building + journal.equipment + journal.land;
         leftCol.add(Box.createVerticalStrut(12));
         leftCol.add(totalRow("Total Assets", totalAssets));
 
@@ -102,6 +109,7 @@ public class FinanceUI extends JPanel {
         rightCol.add(Box.createVerticalStrut(20));
         rightCol.add(sectionTitle("Owner's Equity:"));
         rightCol.add(Box.createVerticalStrut(10));
+
         double capital = totalAssets - totalLiabilities;
         rightCol.add(row("Owner's Capital", capital));
         rightCol.add(Box.createVerticalStrut(12));
@@ -110,8 +118,13 @@ public class FinanceUI extends JPanel {
         columns.add(leftCol);
         columns.add(rightCol);
         content.add(columns);
+
+        //Update Balance Sheet
+        content.revalidate();
+        content.repaint();
     }
 
+    
     private JLabel sectionTitle(String text) {
         JLabel title = GameUI.label(text, 24);
         title.setAlignmentX(LEFT_ALIGNMENT);
