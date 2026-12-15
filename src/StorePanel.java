@@ -13,6 +13,7 @@ public class StorePanel extends JPanel {
     private final Shopper floor;
     private final EmployeeUI floor2;
 
+
     public StorePanel(Art art, Supermarket supermarket, Game game) {
         super(new BorderLayout());
         this.supermarket = supermarket;
