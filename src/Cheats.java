@@ -9,9 +9,7 @@ public class Cheats {
 
     public Cheats(Supermarket supermarket) {
         this.supermarket = supermarket;
-
     }
-    private final ArrayList<Item> shelves = new ArrayList<>();
 
     public void cheatShelves() {
         while (supermarket.countShelves() < Supermarket.MAX_SHELVES)
@@ -59,6 +57,11 @@ public class Cheats {
         supermarket.addCash(100000);
     }
 
+    public void cheatPopularity() {
+        supermarket.setRating(5);
+        supermarket.setPopularity(100);
+    }
+
     public void check() {
         String msg = null;
         typed = typed.toUpperCase();
@@ -67,19 +70,24 @@ public class Cheats {
             msg = "Added $100000 to balance";
             typed = "";
         }
-        if (typed.endsWith("SHELF")) {
+        else if (typed.endsWith("SHELF")) {
             cheatShelves();
             msg = "Filled every stocked shelf";
             typed = "";
         }
-        if (typed.endsWith("STOCK")) {
+        else if (typed.endsWith("STOCK")) {
             cheatStock();
             msg = "Added 20 of everything";
             typed = "";
         }
-        if (typed.endsWith("DAY")) {
+        else if (typed.endsWith("DAY")) {
             cheatDay();
             msg = "Passed 7 days";
+            typed = "";
+        }
+        else if (typed.endsWith("POPULARITY")) {
+            cheatPopularity();
+            msg = "Set popularity 100, rating to 5";
             typed = "";
         }
 
