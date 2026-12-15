@@ -4,7 +4,19 @@ import java.awt.*;
 public class StorePanel extends JPanel {
     private final Supermarket supermarket;
     private final JLabel day = GameUI.label("", 21);
-    private final JLabel stars = GameUI.label("", 26);
+    private final JLabel stars = new JLabel("☆☆☆☆☆") {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            double rating = supermarket.getRating();
+            // Only draw portion of the stars when the rating is not whole
+            Graphics fill = g.create();
+            fill.clipRect(0, 0, (int) Math.round(getWidth() * rating / 5), getHeight());
+            fill.setColor(getForeground());
+            fill.drawString("★★★★★", 0, getBaseline(getWidth(), getHeight()));
+            fill.dispose();
+        }
+    };
     private final JLabel popularity = GameUI.label("", 16);
     private final JLabel cash = GameUI.label("", 21);
     private final JLabel storeName = GameUI.label("", 25);
@@ -12,6 +24,7 @@ public class StorePanel extends JPanel {
     private final JPanel controls = new JPanel(new GridLayout(1, 5, 14, 0));
     private final Shopper floor;
     private final EmployeeUI floor2;
+
 
     public StorePanel(Art art, Supermarket supermarket, Game game) {
         super(new BorderLayout());
@@ -41,9 +54,7 @@ public class StorePanel extends JPanel {
         storeName.setText(supermarket.getName());
         day.setText("Day " + supermarket.getDay());
 
-        double rating = supermarket.getRating();
-        int filled = Math.clamp(Math.round(rating), 0, 5);
-        stars.setText("★".repeat(filled) + "☆".repeat(5 - filled));
+        stars.repaint();
         popularity.setText("Popularity " + supermarket.getPopularity() + "/100");
 
         double balance = supermarket.getBalance();
