@@ -4,26 +4,32 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import javax.swing.*;
 
-import java.awt.*;
-
 class Walker {
-    private static final double SPEED = 0.10;
-    private static final double AISLE = 6.5;
+    private static final double TOP = 0.9;
+    private static final double BOTTOM = 6.5;
     private static final double DOOR = 11;
+    private final double speed = ThreadLocalRandom.current().nextDouble(0.09, 0.115);
 
     Supermarket supermarket;
     final Customer customer;
     final Runnable onExit;  // Add feedback
     double x = DOOR;
     double y = 10.5;
+    // Small first to prevent stacking
+    final double shiftX = ThreadLocalRandom.current().nextDouble(-0.32, 0.32);
+    final double shiftY = ThreadLocalRandom.current().nextDouble(-0.18, 0.18);
     Art.Direction direction = Art.Direction.UP;
     int frame;
     int pause;
     int target;
     double shelfX;
     double shelfY;
+    double aisle;
+    boolean fromLeft;
+    boolean browsing;
     boolean crossing;
 
     Walker(Supermarket supermarket, Customer customer, Runnable onExit) {
@@ -31,44 +37,52 @@ class Walker {
         this.customer = customer;
         this.onExit = onExit;
 
-        // Browse an existing shelf even when everything on the list is sold out
+        // Sometimes go to another shelf before shopping
         int first = customer.nextShelf(supermarket);
-        move(first < 0 ? 0 : first);
+        int browse = ThreadLocalRandom.current().nextInt(supermarket.countShelves());
+        browsing = first < 0 || (browse != first && ThreadLocalRandom.current().nextDouble() < 0.2);
+        move(browsing ? browse : first);
     }
 
     void move(int index) {
         target = index;
         if (index < 0) {
+            aisle = BOTTOM;
             shelfX = DOOR;
             shelfY = 11.2;
         } else {
             Rectangle slot = ShelfRenderer.getSlotBounds(index);
             double center = (slot.getCenterX() - 25) / 81;
-            shelfX = center + (center < DOOR ? 1.25 : -1.25);
+            // Stay on the same side for another item on this rack
+            if (Math.abs(x - center) > 1.3) fromLeft = ThreadLocalRandom.current().nextBoolean();
+            // Random top or bottom
+            aisle = ThreadLocalRandom.current().nextDouble() < 0.3 ? TOP : BOTTOM;
+            shelfX = center + (fromLeft ? -1.25 : 1.25);
             shelfY = (slot.getCenterY() - 38) / 83 + 0.4;
         }
         crossing = x != shelfX;
     }
 
-    // Change aisles below the racks, then walk alongside the target shelf
+    // Cross above or below the racks, then walk alongside the target shelf
     boolean step() {
         if (pause > 0) {
             pause--;
             return false;
         }
         if (crossing) {
-            if (!walk(x, AISLE)) return false;
-            if (!walk(shelfX, AISLE)) return false;
+            if (!walk(x, aisle)) return false;
+            if (!walk(shelfX, aisle)) return false;
             // End crossing
             crossing = false;
         }
         if (!walk(shelfX, shelfY)) return false;
         if (target < 0) return true;
 
-        direction = x < DOOR ? Art.Direction.LEFT : Art.Direction.RIGHT;
-        customer.shopAt(supermarket, target);
-        // Pause 16 frames to shop
-        pause = 16;
+        direction = fromLeft ? Art.Direction.RIGHT : Art.Direction.LEFT;
+        // A browse can record missing items but never takes stock
+        customer.shopAt(supermarket, browsing ? -1 : target);
+        browsing = false;
+        pause = ThreadLocalRandom.current().nextInt(12, 27);
         move(customer.nextShelf(supermarket));
         return false;
     }
@@ -77,10 +91,10 @@ class Walker {
         if (x == toX && y == toY) return true;
         if (x != toX) {
             direction = x < toX ? Art.Direction.RIGHT : Art.Direction.LEFT;
-            x = Math.abs(toX - x) <= SPEED ? toX : x + Math.copySign(SPEED, toX - x);
+            x = Math.abs(toX - x) <= speed ? toX : x + Math.copySign(speed, toX - x);
         } else {
             direction = y < toY ? Art.Direction.DOWN : Art.Direction.UP;
-            y = Math.abs(toY - y) <= SPEED ? toY : y + Math.copySign(SPEED, toY - y);
+            y = Math.abs(toY - y) <= speed ? toY : y + Math.copySign(speed, toY - y);
         }
         frame++;
         return false;
@@ -138,7 +152,7 @@ public class Shopper extends JPanel {
             Art.Pose[] cycle = shopper.customer.carrying() ? CYCLE_CARRY : CYCLE;
             int pose = shopper.pause > 0 ? 1 : shopper.frame / 6 % 4;
             BufferedImage sprite = art.customer(shopper.direction, cycle[pose]);
-            drawSprite(scene, sprite, shopper.x, shopper.y);
+            drawSprite(scene, sprite, shopper.x + shopper.shiftX, shopper.y + shopper.shiftY);
         }
     }
 

@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 
 import tool.Console;
 import tool.Log;
@@ -258,6 +259,16 @@ public class Supermarket {
             if (!shelf.isEmpty() && shelf.getType() == type) return i;
         }
         return -1;
+    }
+
+    List<Integer> findAllShelves(Item.Type type) {
+        List<Integer> res = new ArrayList<>();
+        for (int i = 0; i < shelves.size(); i++) {
+            Item shelf = shelves.get(i);
+            if (!shelf.isEmpty() && shelf.getType() == type)
+                res.add(i);
+        }
+        return res;
     }
 
     public boolean hasProducts() {

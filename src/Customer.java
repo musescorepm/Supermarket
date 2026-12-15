@@ -1,7 +1,5 @@
-import java.util.ArrayList;
-import java.util.List;
-import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
 
 public class Customer {
@@ -59,7 +57,8 @@ public class Customer {
             remaining -= priceLimits.get(wish);
         }
         remainingWishes.addAll(wishlist);
-        remainingWishes.sort(java.util.Comparator.comparingInt(store::findShelf));
+        // Shuffle the wishes
+        Collections.shuffle(remainingWishes);
     }
 
     public Type getType() {
@@ -72,10 +71,14 @@ public class Customer {
     }
 
     // Get next shelf for wishlist
+    // If there are multiple shelves, pick a random one
     int nextShelf(Supermarket store) {
         for (Item.Type wish : remainingWishes) {
-            int shelf = store.findShelf(wish);
-            if (shelf >= 0) return shelf;
+            var shelves = store.findAllShelves(wish);
+            if (!shelves.isEmpty()) {
+                int randomIndex = ThreadLocalRandom.current().nextInt(shelves.size());
+                return shelves.get(randomIndex);
+            }
         }
         return -1;
     }
