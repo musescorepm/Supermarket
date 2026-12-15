@@ -143,7 +143,7 @@ public class FinanceUI extends JPanel {
         LinkedHashMap<String, Double> expenses = new LinkedHashMap<>();
 
         // Start with the newest
-        for (Transaction t : journal.getEntries().reversed()) {
+        for (Transaction t : journal.getEntries()) {
             String debit = t.getDebit().toLowerCase();
             String credit = t.getCredit().toLowerCase();
             double value = t.getValue();

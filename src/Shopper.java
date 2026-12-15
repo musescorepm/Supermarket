@@ -2,25 +2,100 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import javax.swing.*;
+
+import java.awt.*;
+
+class Walker {
+    private static final double SPEED = 0.10;
+    private static final double AISLE = 6.5;
+    private static final double DOOR = 11;
+
+    Supermarket supermarket;
+    final Customer customer;
+    final Runnable onExit;  // Add feedback
+    double x = DOOR;
+    double y = 10.5;
+    Art.Direction direction = Art.Direction.UP;
+    int frame;
+    int pause;
+    int target;
+    double shelfX;
+    double shelfY;
+    boolean crossing;
+
+    Walker(Supermarket supermarket, Customer customer, Runnable onExit) {
+        this.supermarket = supermarket;
+        this.customer = customer;
+        this.onExit = onExit;
+
+        // Browse an existing shelf even when everything on the list is sold out
+        int first = customer.nextShelf(supermarket);
+        move(first < 0 ? 0 : first);
+    }
+
+    void move(int index) {
+        target = index;
+        if (index < 0) {
+            shelfX = DOOR;
+            shelfY = 11.2;
+        } else {
+            Rectangle slot = ShelfRenderer.getSlotBounds(index);
+            double center = (slot.getCenterX() - 25) / 81;
+            shelfX = center + (center < DOOR ? 1.25 : -1.25);
+            shelfY = (slot.getCenterY() - 38) / 83 + 0.4;
+        }
+        crossing = x != shelfX;
+    }
+
+    // Change aisles below the racks, then walk alongside the target shelf
+    boolean step() {
+        if (pause > 0) {
+            pause--;
+            return false;
+        }
+        if (crossing) {
+            if (!walk(x, AISLE)) return false;
+            if (!walk(shelfX, AISLE)) return false;
+            // End crossing
+            crossing = false;
+        }
+        if (!walk(shelfX, shelfY)) return false;
+        if (target < 0) return true;
+
+        direction = x < DOOR ? Art.Direction.LEFT : Art.Direction.RIGHT;
+        customer.shopAt(supermarket, target);
+        // Pause 16 frames to shop
+        pause = 16;
+        move(customer.nextShelf(supermarket));
+        return false;
+    }
+
+    boolean walk(double toX, double toY) {
+        if (x == toX && y == toY) return true;
+        if (x != toX) {
+            direction = x < toX ? Art.Direction.RIGHT : Art.Direction.LEFT;
+            x = Math.abs(toX - x) <= SPEED ? toX : x + Math.copySign(SPEED, toX - x);
+        } else {
+            direction = y < toY ? Art.Direction.DOWN : Art.Direction.UP;
+            y = Math.abs(toY - y) <= SPEED ? toY : y + Math.copySign(SPEED, toY - y);
+        }
+        frame++;
+        return false;
+    }
+}
 
 
 public class Shopper extends JPanel {
     private static final Art.Pose[] CYCLE = {Art.Pose.STEP_A, Art.Pose.IDLE, Art.Pose.STEP_B, Art.Pose.IDLE};
-    private static final int DX[] = {0,-1,1,0};
-    private static final int DY[] = {1,0,0,-1};
-    private static final Art.Direction[] DIRECTIONS = Art.Direction.values();
+    private static final Art.Pose[] CYCLE_CARRY = {Art.Pose.CARRY_STEP_A, Art.Pose.CARRY_IDLE, Art.Pose.CARRY_STEP_B, Art.Pose.CARRY_IDLE};
 
     private final Art art;
     private final Supermarket supermarket;
-    private final ArrayList<double[]> shoppers = new ArrayList<>();
-
+    private final Map<Customer, Walker> shoppers = new LinkedHashMap<>();
     private final ShelfUI shelf;
-
-    private double[] nodes = {1, 3.7, 6.5, 9.5, 12.5, 15.5, 18.5, 20};
-    private double[][] shelves = {{1.4, 3.1}, {4.2, 6.1}, {7.1, 8.9}, {13.1, 14.9}, {16, 17.7}, {18.9, 20.6}};
-    private double[] shelvesY = {1.9, 3, 4.1, 5.2};
 
     public Shopper(Art art, Supermarket supermarket) {
         this.art = art;
@@ -34,119 +109,22 @@ public class Shopper extends JPanel {
             }
         });
 
-        new Timer(30, e ->{
-            for (double[] shopper : shoppers ){ step(shopper); walkToShelf((int)(Math.random()*6),(int)(Math.random()*4),shopper);}
+        new Timer(30, e -> {
+            if (shoppers.isEmpty()) return;
+            var walkers = shoppers.values().iterator();
+            while (walkers.hasNext()) {
+                Walker walker = walkers.next();
+                if (walker.step()) {
+                    walkers.remove();
+                    walker.onExit.run();
+                }
+            }
             repaint();
         }).start();
     }
 
-    // The customer starts at 11,8.5, which is the door
-    public void addShopper() {
-        shoppers.add(new double[]{11, 8.5, 3, 0,
-                                  0, 0, 0, 0, 0, 0});   // Index 0 refers the left-right position, index 1 refers to the up-down position, index 2 refers to its direction (up,left, right, down), index 3 refers to the frame it has walked
-    } // index 4 is whether or not the shopper is walking to a shelf, 5 is the shelf targeted, 6 is which path is used (0.5 or 6.5), 7 and 8 are the shelf x and y coordinates, 9 is if the customer approaches the shelves from the right or left (0 left, 1 right)
-
-    public boolean walk(double x, double y, double[] shopper) {
-        if (Math.abs(x-shopper[0])<0.1 && Math.abs(y-shopper[1])<0.1) {
-            return true;
-        }
-        if (Math.abs(x-shopper[0])>0.1) {
-            if (x > shopper[0]) {
-                shopper[2] = 2;
-            } else {
-                shopper[2] = 1;
-            }
-        } else {
-            if (y > shopper[1]) {
-                shopper[2] = 0;
-            } else {
-                shopper[2] = 3;
-            }
-        }
-        return false;
-    }
-
-    public void walkToShelf(int shelfX, int shelfY, double[] shopper) {
-        if (shelfX < 0 || shelfX >= shelves.length) {
-            return;
-        }
-        if (shopper[4] == 0) {
-            shopper[4] = 1;
-
-            int right = 0; // true = right, false = left
-            if ((shelves[shelfX][0] + shelves[shelfX][1]) / 2 < shopper[0]) {
-                right = 1;
-            }
-            int node = shelfX;
-            if (right == 1) node++;
-            if (shelfX > 2) node++;
-
-            shopper[5] = nodes[node];
-            if (Math.abs(shopper[1]-0.5) < Math.abs(shopper[1]-6.5)) {
-                shopper[6] = 1;
-            } else {
-                shopper[6] = 6.5;
-            }
-            if (right==1) {
-                shopper[7] = shelves[shelfX][1];
-            } else {
-                shopper[7] = shelves[shelfX][0];
-            }
-            shopper[8] = shelvesY[shelfY];
-            shopper[9] = right;
-        }
-        if (shopper[4] == 1) {
-            if (walk(shopper[0], shopper[6], shopper)) {
-                shopper[4] = 2;
-            }
-        } else if (shopper[4] == 2) {
-            if (walk(shopper[5], shopper[6], shopper)) {
-                shopper[4] = 3;
-            }
-        } else if (shopper[4] == 3) {
-            if (walk(shopper[7], shopper[8], shopper)) {
-                shopper[4] = 0;
-                shopper[2] = 2-shopper[9];
-            }
-        }
-    }
-
-
-        // The amount of tiles the customers walk each time, changes direction when too close to the wall
-    public void step(double[] shopper) {
-        int d = (int) shopper[2];
-        shopper[0] += DX[d] * 0.05;
-        shopper[1] += DY[d] * 0.05;
-        shopper[3]++;
-
-        boolean hitWall = shopper[0] < 0.5 || shopper[0] > 21.5 || (shopper[1] > 7.5 && d == 0) || shopper[1] < 1;
-
-        boolean inShelf = false;
-        for (double[] l : shelves) {
-            if (shopper[1] > 1.1 && shopper[1] < 6) {
-                if (shopper[0]>l[0] && shopper[0]<l[1]) {
-                    inShelf = true;
-                    break;
-                }
-            }
-        }
-
-        if (hitWall || (shopper[1] < 7.8 && Math.random() < 0.01 && (shopper[4] == 0))) {
-            shopper[0] = Math.clamp(shopper[0], 0.5, 21.5);
-            shopper[1] = Math.max(shopper[1], 1);
-            shopper[2] = (int) (Math.random() * 4);
-        }
-        if (inShelf && !hitWall) {
-            shopper[0] -= DX[d] * 0.05;
-            shopper[1] -= DY[d] * 0.05;
-            switch ((int) shopper[2]) {
-                case 0 -> shopper[2] = 1;
-                case 1 -> shopper[2] = 0;
-                case 2 -> shopper[2] = 3;
-                case 3 -> shopper[2] = 2;
-                default -> {}
-            }
-        }
+    public void addShopper(Customer customer, Runnable onExit) {
+        shoppers.put(customer, new Walker(supermarket, customer, onExit));
     }
 
     @Override
@@ -156,9 +134,11 @@ public class Shopper extends JPanel {
         scene.drawImage(art.interior, 0,0,getWidth(), getHeight(), null);
         ShelfRenderer.draw(scene,art,supermarket,getWidth(),getHeight());
 
-        for (double[] shopper : shoppers) {
-            BufferedImage sprite = art.customer(DIRECTIONS[(int) shopper[2]], CYCLE[(int) shopper[3] / 8 % 4]);
-            drawSprite(scene, sprite,shopper[0],shopper[1]);
+        for (Walker shopper : shoppers.values()) {
+            Art.Pose[] cycle = shopper.customer.carrying() ? CYCLE_CARRY : CYCLE;
+            int pose = shopper.pause > 0 ? 1 : shopper.frame / 6 % 4;
+            BufferedImage sprite = art.customer(shopper.direction, cycle[pose]);
+            drawSprite(scene, sprite, shopper.x, shopper.y);
         }
     }
 
@@ -173,6 +153,7 @@ public class Shopper extends JPanel {
     }
 
     private void handleMouseClick(int x, int y) {
+        if (!isEnabled()) return;
         double imgX = (double) x * art.interior.getWidth() / getWidth();
         double imgY = (double) y * art.interior.getHeight() / getHeight();
 
