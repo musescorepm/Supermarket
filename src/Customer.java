@@ -30,7 +30,7 @@ public class Customer {
 
         // Each costumer has an expected price for each product
         for (Item.Type type : Item.Type.values()) {
-            double limit = type.getMarketPrice() * random.nextDouble(0.90, 1.50);
+            double limit = type.getMarketPrice() * random.nextDouble(0.95, 1.8);
             priceLimits.put(type, Math.min(budget, limit));
         }
 

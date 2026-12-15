@@ -30,7 +30,8 @@ public class Supermarket {
         journal.addEntry(new Transaction("Opening debt", "Cash", -balance, getDay()));
         for (int i = 0; i < INIT_SHELVES; i++) shelves.add(new Item());
         for (Item.Type type : Item.Type.values()) {
-            sellPrice.put(type, type.getMarketPrice());
+            // Initial sell price 10% higher
+            sellPrice.put(type, type.getMarketPrice() * 1.1);
         }
     }
 
@@ -261,8 +262,14 @@ public class Supermarket {
         return false;
     }
 
-    public void setRating(int r) {
-        rating = r;
+    public void setPopularity(int p) {
+        popularity = Math.clamp(p, 0, 100);
+        statusChanged.run();
+    }
+
+    public void setRating(double r) {
+        rating = Math.clamp(r, 0, 5);
+        statusChanged.run();
     }
 
     public boolean hasOnShelf(Item.Type type) {

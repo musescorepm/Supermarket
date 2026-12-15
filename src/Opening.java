@@ -3,7 +3,7 @@ import javax.swing.Timer;
 import java.util.random.RandomGenerator;
 
 final class Opening {
-    private static final int MAX_CUSTOMERS = 99;
+    private static final int MAX_CUSTOMERS = 50;
     private static final long MIN_DURATION_MS = 30_000;
     private static final long MAX_DURATION_MS = 90_000;
 
