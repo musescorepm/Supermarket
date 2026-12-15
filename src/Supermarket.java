@@ -315,16 +315,15 @@ public class Supermarket {
 
 
     public void increaseRating() {            // INCREASE THE RATING BASED ON HOW GOOD THE EMPLOYEE IS
-        for (Employee e : hiring.getEmployees()) {
-
-            double skill = e.getSkillLevel();
-            switch (e.getType()) {
-                case CASHIER: setRating((int) (rating + (skill * 0.5))); break;     // BETTER CASHIER
-                case SECURITY: setRating((int) (rating + (skill * 0.5))); break;     // SAFER STORE
-                case RESTOCKER: setRating((int) (rating + (skill * 0.5))); break;   // MORE THINGS
-                case CLEANER: setRating((int) (rating + (skill * 0.5))); break;    // CLEANER STORE
-            }
-        }
+//        for (Employee e : hiring.getEmployees()) {
+//
+//            double skill = e.getSkillLevel();
+//            switch (e.getType()) {
+//                case CASHIER: setRating((int) (rating + (skill * 0.5))); break;     // BETTER CASHIER
+//                case SECURITY: setRating((int) (rating + (skill * 0.5))); break;     // SAFER STORE
+//                case RESTOCKER: setRating((int) (rating + (skill * 0.5))); break;   // MORE THINGS
+//                case CLEANER: setRating((int) (rating + (skill * 0.5))); break;    // CLEANER STORE
+//            }
+//        }
     }
-
 }
