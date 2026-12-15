@@ -7,11 +7,10 @@ import java.util.List;
 
 public class Journal {
     private final ArrayList<Transaction> journal = new ArrayList<>();
-    public double mi = 0, cash = -50000, ar = 0, building = 0, land = 0, equipment = 0, supplies = 0;
+    public double mi = 0, cash = 0, ar = 0, building = 0, land = 0, equipment = 0, supplies = 0;
     public double loan = 0, mortgage = 0, ap = 0, value = 0;
 
-    public Journal() {
-    }
+    public Journal() {}
 
     public void addEntry(Transaction t) {
         journal.add(t);
@@ -34,19 +33,71 @@ public class Journal {
     }
 
     public void printBalanceSheet() {
+        calculateBalances();
+
+        Log.heading("Balance Sheet");
+
+        Log.println(Log.CYAN, "ASSETS");
+
+        double sumCredits = 0, sumDebits = 0;
+        double[] debits = {cash, ar, mi, supplies, building, land, equipment};
+        String[] nameDebits = {"Cash", "Accounts Receivable", "Merchandise Inventory", "Supplies", "Building", "Land", "Equipment"};
+        double[] credits = {ap, loan, mortgage};
+        String[] nameCredits = {"Accounts Payable", "Bank Loan", "Mortgage"};
+
+        for (int i = 0; i < 7; i++) {
+            sumDebits += debits[i];
+            if (debits[i] != 0) {
+                Log.println(Text.padSpaces(nameDebits[i], 24, true) + "   " + Text.padSpaces(String.format("%.2f", debits[i]), 9, false));
+            }
+        }
+
+        Log.println("                           _________ ");
+        Log.println("Total Assets                         " + Text.padSpaces(String.format("%.2f", sumDebits), 9, false));
+        Log.println(Log.CYAN, "LIABILITIES");
+
+        for (int i = 0; i < 3; i++) {
+            sumCredits += credits[i];
+            if (credits[i] != 0) {
+                Log.println(Text.padSpaces(nameCredits[i], 24, true) + "   " + Text.padSpaces(String.format("%.2f", credits[i]), 9, false));
+            }
+        }
+
+        Log.println("                           _________ ");
+        Log.println("Total Liabilities                    " + Text.padSpaces(String.format("%.2f", sumCredits), 9, false));
+        Log.println(Log.CYAN, "OWNER'S EQUITY");
+        Log.println("Your Name, Capital                   " + Text.padSpaces(String.format("%.2f", sumDebits - sumCredits), 9, false));
+        Log.println("                                     _________");
+        Log.println("Total Liabilities & Owner's Equity   " + Text.padSpaces(String.format("%.2f", sumDebits), 9, false));
+    }
+
+
+    public void calculateBalances() {
+        mi = 0;
+        cash = 0;
+        ar = 0;
+        building = 0;
+        land = 0;
+        equipment = 0;
+        supplies = 0;
+        loan = 0;
+        mortgage = 0;
+        ap = 0;
+
         String[] veg = {"cucumber", "carrot", "tomato", "potato", "white cabbage", "pumpkin", "wheat", "beet root", "beetroot", "sugar cane", "apple", "watermelon", "orange", "strawberry", "blueberry"};
-        String debit, credit;
-        // Assets: Merchandise Inventory, Cash, Accounts Receivable, Building, Land, Equipment, Supplies
-        // Liabilities: Bank Loan, Mortgage, Accounts Payable
-        for (Transaction t: journal) {
+
+        // 2. Loop through journal entries to compute totals
+        for (Transaction t : journal) {
             if (t != null) {
-                debit = t.getDebit().toLowerCase();
-                value = t.getValue();
-                for (String s: veg) {
+                String debit = t.getDebit().toLowerCase();
+                double value = t.getValue();
+
+                for (String s : veg) {
                     if (s.equals(debit)) {
                         mi += value;
                     }
                 }
+
                 switch (debit) {
                     case "merchandise inventory" -> mi += value;
                     case "cash" -> cash += value;
@@ -62,7 +113,14 @@ public class Journal {
                     default -> {}
                 }
 
-                credit = t.getCredit().toLowerCase();
+                // Selling Produce Reduces Merchandise Inventory
+                String credit = t.getCredit().toLowerCase();
+                for (String s : veg) {
+                    if (s.equals(credit)) {
+                        mi -= value;
+                    }
+                }
+
                 switch (credit) {
                     case "bank loan" -> loan += value;
                     case "mortgage" -> mortgage += value;
@@ -79,42 +137,8 @@ public class Journal {
                 }
             }
         }
-
-        Log.heading("Balance Sheet");
-
-        Log.println(Log.CYAN, "ASSETS");
-
-        double sumCredits=0, sumDebits=0;
-        double[] debits = {cash, ar, mi, supplies, building, land, equipment};
-        String[] nameDebits = {"Cash", "Accounts Receivable", "Merchandise Inventory", "Supplies", "Building", "Land", "Equipment"};
-        double[] credits = {ap, loan, mortgage};
-        String[] nameCredits = {"Accounts Payable", "Bank Loan", "Mortgage"};
-
-        for (int i = 0; i < 7; i++) {
-            sumDebits += debits[i];
-            if (debits[i]!=0) {
-                Log.println(Text.padSpaces(nameDebits[i], 24, true) + "   " + Text.padSpaces(String.format("%.2f", debits[i]),9, false));
-            }
-        }
-
-        Log.println("                           _________ ");
-        Log.println("Total Assets                         "+Text.padSpaces(String.format("%.2f", sumDebits), 9, false));
-        Log.println(Log.CYAN, "LIABILITIES");
-
-        for (int i = 0; i < 3; i++) {
-            sumCredits += credits[i];
-            if (credits[i]!=0) {
-                Log.println(Text.padSpaces(nameCredits[i], 24, true) + "   " + Text.padSpaces(String.format("%.2f", credits[i]),9, false));
-            }
-        }
-
-        Log.println("                           _________ ");
-        Log.println("Total Liabilities                    "+Text.padSpaces(String.format("%.2f", sumCredits), 9, false));
-        Log.println(Log.CYAN, "OWNER'S EQUITY");
-        Log.println("Your Name, Capital                   "+Text.padSpaces(String.format("%.2f", sumDebits-sumCredits), 9, false));
-        Log.println("                                     _________");
-        Log.println("Total Liabilities & Owner's Equity   "+Text.padSpaces(String.format("%.2f", sumDebits), 9, false));
     }
+
 
     public void printIncomeStatement() {
         // Income + COGS

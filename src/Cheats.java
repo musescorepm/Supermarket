@@ -1,32 +1,34 @@
-import tool.Console;
-import tool.Log;
+import java.awt.KeyboardFocusManager;
+import java.awt.event.KeyEvent;
+import java.util.ArrayList;
 
 public class Cheats {
     public Supermarket supermarket;
+    private String typed = "";
+
 
     public Cheats(Supermarket supermarket) {
         this.supermarket = supermarket;
+
     }
+    private final ArrayList<Item> shelves = new ArrayList<>();
 
     public void cheatShelves() {
-        for (int i = 0; i < supermarket.countShelves(); i++) {
-            Item shelf = supermarket.getItem(i);
-            int room = Supermarket.SHELF_CAPACITY - shelf.getAmount();
-            if (room == 0) continue;
+       for (int i = 0; i < supermarket.countShelves(); i++) {
+           Item shelf = supermarket.getItem(i);
+           Item.Type type = shelf.getType();
+           if (type == null) continue;
 
-            Item.Type type = shelf.getType();
-            if (shelf.isEmpty()) {
-                Log.println(Log.CYAN, "Choose a product for empty shelf " + (i + 1) + ".");
-                type = supermarket.chooseProduct();
-                if (type == null) continue;
-            }
-
-            int shortage = room - supermarket.getStock(type);
-            if (shortage > 0) addStock(type, shortage);
-            if (supermarket.fillShelf(i, type, room)) {
-                Log.success("Shelf " + (i + 1) + " filled with " + type + ".");
-            }
-        }
+           int room = supermarket.SHELF_CAPACITY - shelf.getAmount();
+           if (room == 0) {
+               continue;
+           }
+           int shortage = room - shelf.getAmount();
+           if (shortage > 0) {
+               supermarket.addStock(new Item(type, shortage));
+           }
+           supermarket.fillShelf(i,type,room);
+       }
     }
 
     private void addStock(Item.Type type, int quantity) {
@@ -43,54 +45,39 @@ public class Cheats {
         supermarket.addCash(1000);
     }
 
-    public void addShelf() {
-        if (supermarket.newShelf()) {
-            Log.success("A new shelf has been added.");
-        } else {
-            Log.error("Shelf limit reached (" + Supermarket.MAX_SHELVES + ").");
+    public void check() {
+        String msg = null;
+        if (typed.endsWith("MONEY")) {
+            cheatMoney();
+            msg = "Added $1000 to balance";
+            typed = "";
         }
+        if (typed.endsWith("SHELF")) {
+            cheatShelves();
+            msg = "Filled every stocked shelf";
+            typed = "";
+        }
+        if (typed.endsWith("STOCK")) {
+            cheatStock();
+            msg = "Added 20 of everything";
+            typed = "";
+        }
+
+        if (msg != null) {
+            supermarket.getAnnouncements().addMessage(new Message(supermarket.getDay(), "System", "Cheat", "Cheat Activated", msg));
+        }
+
     }
 
-    public void openMenu() {
-        while (true) {
-            Log.clear();
-            Log.heading("Cheat Menu");
-            Log.option(1, "Cheat Shelves");
-            Log.option(2, "Cheat Stock");
-            Log.option(3, "Cheat Money");
-            Log.option(4, "Add Shelf (%d/%d)".formatted(supermarket.countShelves(), Supermarket.MAX_SHELVES));
-            Log.option(0, "Back");
-            Log.println();
-
-            Log.prompt("Enter your action: ");
-            int choice = Console.readChoice();
-
-            switch (choice) {
-                case 1:
-                    cheatShelves();
-                    Console.pass();
-                    break;
-                case 2:
-                    cheatStock();
-                    Log.success("Stock has been filled.");
-                    Console.pass();
-                    break;
-                case 3:
-                    cheatMoney();
-                    Log.success("$1000 has been added to your balance.");
-                    Console.pass();
-                    break;
-                case 4:
-                    addShelf();
-                    Console.pass();
-                    break;
-                case 0:
-                    return;
-                default:
-                    Log.error("Invalid choice");
-                    Console.pass();
-                    break;
+    public void listen() {
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
+            if (e.getID() == KeyEvent.KEY_TYPED) {
+                typed += e.getKeyChar();
+                check();
             }
-        }
+            return false;
+        });
     }
+
+
 }

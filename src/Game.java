@@ -13,10 +13,14 @@ public class Game {
     private final TitlePanel title = new TitlePanel(art, this::startGame);
     private final StorePanel store = new StorePanel(art, supermarket, this);
 
+
+
     Game() {
         screens.add(title, "title");
         screens.add(new StoryPanel(art, supermarket, this::enterStore), "story");
         screens.add(store, "store");
+        new Cheats(supermarket).listen();
+
     }
 
     public static void main(String[] args) {
