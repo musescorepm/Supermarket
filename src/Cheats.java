@@ -14,12 +14,20 @@ public class Cheats {
     private final ArrayList<Item> shelves = new ArrayList<>();
 
     public void cheatShelves() {
-       for (int i = 0; i < supermarket.countShelves(); i++) {
+        while (supermarket.countShelves() < Supermarket.MAX_SHELVES)
+            supermarket.newShelf();
+
+        int idx = 0;
+        var values = Item.Type.values();
+        for (int i = 0; i < supermarket.countShelves(); i++) {
            Item shelf = supermarket.getItem(i);
            Item.Type type = shelf.getType();
-           if (type == null) continue;
+           if (type == null) {
+               type = values[idx];
+               idx = (idx + 1) % values.length;
+           }
 
-           int room = supermarket.SHELF_CAPACITY - shelf.getAmount();
+           int room = Supermarket.SHELF_CAPACITY - shelf.getAmount();
            if (room == 0) {
                continue;
            }
@@ -41,15 +49,22 @@ public class Cheats {
         }
     }
 
+    public void cheatDay() {
+        for (int i = 0; i < 7; i++) {
+            supermarket.nextDay();
+        }
+    }
+
     public void cheatMoney() {                        // ADDS $1000 TO YOUR BALANCE
-        supermarket.addCash(1000);
+        supermarket.addCash(10000);
     }
 
     public void check() {
         String msg = null;
+        typed = typed.toUpperCase();
         if (typed.endsWith("MONEY")) {
             cheatMoney();
-            msg = "Added $1000 to balance";
+            msg = "Added $10000 to balance";
             typed = "";
         }
         if (typed.endsWith("SHELF")) {
@@ -60,6 +75,11 @@ public class Cheats {
         if (typed.endsWith("STOCK")) {
             cheatStock();
             msg = "Added 20 of everything";
+            typed = "";
+        }
+        if (typed.endsWith("DAY")) {
+            cheatDay();
+            msg = "Passed 7 days";
             typed = "";
         }
 

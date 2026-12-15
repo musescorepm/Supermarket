@@ -1,5 +1,3 @@
-import tool.Log;
-
 public class Message {
     private int day;
     private String from;
@@ -23,20 +21,6 @@ public class Message {
 
     public void setIsRead(boolean isRead) {
         this.isRead = isRead;
-    }
-
-    public void print() {
-        Log.heading(title);
-        Log.println(Log.LIGHT_PURPLE, "Day " + day);
-        Log.println(Log.CYAN, "From: " + from);
-        Log.println(Log.CYAN, "Type: " + type);
-        Log.println();
-
-        Log.println(context);
-        Log.println();
-
-        Log.println("Thank you!");
-        Log.println(from);
     }
 
     public int getDay() {

@@ -45,7 +45,7 @@ final class Opening {
         }
         reviewsLeft = random.nextInt(1, Math.min(count, 3) + 1);
         departuresLeft = count;
-        view.startOpening(count, durationMillis);
+        view.startOpening(count);
 
         // Leave time for the last shopper to walk back to the door
         int interval = (int) Math.max(1, (durationMillis - 10000) / Math.max(1, count - 1));

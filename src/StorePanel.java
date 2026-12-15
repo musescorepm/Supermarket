@@ -109,9 +109,9 @@ public class StorePanel extends JPanel {
         return !floor.isEnabled();
     }
 
-    void startOpening(int count, long durationMillis) {
+    void startOpening(int count) {
         setActionsEnabled(false);
-        openingStatus.setText("Open for %d customers · About %d seconds".formatted(count, durationMillis / 1000));
+        openingStatus.setText("Open for %d customers".formatted(count));
     }
 
     void finishOpening(int buyers, int count, double revenue, double satisfaction) {
