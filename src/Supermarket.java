@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 
 import tool.Console;
 import tool.Log;
@@ -108,7 +109,6 @@ public class Supermarket {
                 day - 6, day, weeklyProfit)
                 + "Tax on profit: %.0f%%. Amount collected: $%.2f.".formatted(WEEKLY_TAX_RATE * 100, tax);
         announcements.addMessage(new Message(day, "IRS", "Tax", "Week " + day / 7 + " tax statement", notice));
-        Log.println(Log.LIGHT_YELLOW, "IRS collected $%.2f. See Announcements for details.".formatted(tax));
         weeklyProfit = 0;
     }
 
@@ -253,12 +253,22 @@ public class Supermarket {
     }
 
     // Find the shelf for a type of Item
-    private int findShelf(Item.Type type) {
+    int findShelf(Item.Type type) {
         for (int i = 0; i < shelves.size(); i++) {
             Item shelf = shelves.get(i);
             if (!shelf.isEmpty() && shelf.getType() == type) return i;
         }
         return -1;
+    }
+
+    List<Integer> findAllShelves(Item.Type type) {
+        List<Integer> res = new ArrayList<>();
+        for (int i = 0; i < shelves.size(); i++) {
+            Item shelf = shelves.get(i);
+            if (!shelf.isEmpty() && shelf.getType() == type)
+                res.add(i);
+        }
+        return res;
     }
 
     public boolean hasProducts() {

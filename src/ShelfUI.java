@@ -287,7 +287,7 @@ public class ShelfUI extends JPanel {
         String title = load ? "Shelf %d".formatted(shelfIndex + 1) : "New Shelf";
         int width = load ? 772 : 460;
         int height = load ? 500 : 360;
-        closeMenu = Submenu.open(parent, title, art.leaf, this, width, height);
+        closeMenu = Submenu.open(parent, title, null, this, width, height);
     }
 
     // Helpers

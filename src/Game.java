@@ -63,17 +63,7 @@ public class Game {
     }
 
     void openSupermarket() {
-        // TODO
-        Timer spawner = new Timer(1000,null);
-        int[] count = {0};
-        spawner.addActionListener(e -> {
-            store.addShopper();
-            count[0]++;
-            if (count[0] > 5) {
-                spawner.stop();
-            }
-
-        });
-        spawner.start();
+        if (store.isOpening() || store.getRootPane().getGlassPane().isVisible()) return;
+        new Opening(supermarket).start(store);
     }
 }
