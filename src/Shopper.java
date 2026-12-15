@@ -16,9 +16,12 @@ public class Shopper extends JPanel {
     private final Supermarket supermarket;
     private final ArrayList<double[]> shoppers = new ArrayList<>();
 
+    private final ShelfUI shelf;
+
     public Shopper(Art art, Supermarket supermarket) {
         this.art = art;
         this.supermarket = supermarket;
+        this.shelf = new ShelfUI(supermarket, art);
 
         addMouseListener(new MouseAdapter() {
             @Override
@@ -103,23 +106,16 @@ public class Shopper extends JPanel {
     }
 
     private void handleMouseClick(int x, int y) {
-        int stack = ShelfRenderer.PER_STACK;
-        double col = (double) x * art.interior.getWidth() / getWidth();
-        double row = (double) y * art.interior.getHeight() / getHeight();
+        double imgX = (double) x * art.interior.getWidth() / getWidth();
+        double imgY = (double) y * art.interior.getHeight() / getHeight();
 
-        for (int first = 0; first <= supermarket.countShelves(); first += stack) {
-            int slots = Math.min(stack, supermarket.countShelves() + 1 - first);
-            int startX = ShelfRenderer.CENTERS[first / stack] - 54;
-            int startY = 130, width = 108;
-            int height = slots * ShelfRenderer.SLOT_HEIGHT;
-            if (startX <= x && x < startY + width && startY <= y && y < startY + height) {
-                int idx = first * stack + (y - startY) / height;
-                if (idx < supermarket.countShelves()) {
-                    System.out.println("New shelf!");
-                }
-                else {
-                    System.out.println("Shelf %d".formatted(idx));
-                }
+        int n = supermarket.countShelves();
+        int clickable = Math.min(n + 1, Supermarket.MAX_SHELVES);
+        for (int i = 0; i < clickable; i++) {
+            Rectangle bound = ShelfRenderer.getSlotBounds(i);
+            if (bound.contains(imgX, imgY)) {
+                shelf.open(this, art, i);
+                return;
             }
         }
     }

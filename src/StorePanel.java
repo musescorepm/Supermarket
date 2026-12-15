@@ -120,6 +120,7 @@ public class StorePanel extends JPanel {
         controls.add(GameUI.button("Open Supermarket", null, true, game::openSupermarket));
         return controls;
     }
+
     public void addShopper() {
         floor.addShopper();
     }

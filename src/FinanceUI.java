@@ -9,6 +9,10 @@ public class FinanceUI extends JPanel {
     private String activeTab = "BALANCE";
     private Journal journal;
 
+    private JButton balanceBtn = GameUI.button("Balance Sheet", null, false, () -> switchTab("BALANCE"));
+    private JButton incomeBtn = GameUI.button("Income Statement", null, false, () -> switchTab("INCOME"));
+    private JButton journalBtn = GameUI.button("General Journal", null, false, () -> switchTab("JOURNAL"));
+
     public FinanceUI(Journal journal) {
         super(new BorderLayout(0, 14));
         this.journal = journal;
@@ -19,10 +23,6 @@ public class FinanceUI extends JPanel {
 
         JPanel tabButtons = new JPanel(new GridLayout(1, 3, 10, 0));
         tabButtons.setOpaque(false);
-
-        JButton balanceBtn = GameUI.button("Balance Sheet", null, false, () -> switchTab("BALANCE"));
-        JButton incomeBtn = GameUI.button("Income Statement", null, false, () -> switchTab("INCOME"));
-        JButton journalBtn = GameUI.button("General Journal", null, false, () -> switchTab("JOURNAL"));
 
         tabButtons.add(balanceBtn);
         tabButtons.add(incomeBtn);
@@ -49,6 +49,10 @@ public class FinanceUI extends JPanel {
     }
 
     private void showBalanceSheet() {
+        balanceBtn.setSelected(true);
+        incomeBtn.setSelected(false);
+        journalBtn.setSelected(false);
+
         JPanel columns = new JPanel(new GridLayout(1, 2, 32, 0));
         columns.setOpaque(false);
         columns.setAlignmentX(LEFT_ALIGNMENT);
@@ -131,10 +135,15 @@ public class FinanceUI extends JPanel {
     }
 
     private void showIncomeStatement() {
+        balanceBtn.setSelected(false);
+        incomeBtn.setSelected(true);
+        journalBtn.setSelected(false);
+
         LinkedHashMap<String, Double> incomes = new LinkedHashMap<>();
         LinkedHashMap<String, Double> expenses = new LinkedHashMap<>();
 
-        for (Transaction t : journal.getEntries()) {
+        // Start with the newest
+        for (Transaction t : journal.getEntries().reversed()) {
             String debit = t.getDebit().toLowerCase();
             String credit = t.getCredit().toLowerCase();
             double value = t.getValue();
@@ -208,6 +217,10 @@ public class FinanceUI extends JPanel {
     }
 
     private void showGeneralJournal() {
+        balanceBtn.setSelected(false);
+        incomeBtn.setSelected(false);
+        journalBtn.setSelected(true);
+
         content.add(sectionTitle("General Journal"));
         content.add(Box.createVerticalStrut(12));
 

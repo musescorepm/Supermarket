@@ -18,14 +18,15 @@ public class Submenu extends JPanel {
         g.fillRect(0, 0, getWidth(), getHeight());
     }
 
-    static void open(Component parent, String title, Icon icon, JPanel content) {
-        open(parent, title, icon, content, 800, 540);
+    // Returns a callback for closing
+    static Runnable open(Component parent, String title, Icon icon, JPanel content) {
+        return open(parent, title, icon, content, 800, 540);
     }
 
-    static void open(Component parent, String title, Icon icon, JPanel content, int width, int height) {
+    static Runnable open(Component parent, String title, Icon icon, JPanel content, int width, int height) {
         JRootPane root = SwingUtilities.getRootPane(parent);
         Component previous = root.getGlassPane();
-        if (previous.isVisible()) return;
+        if (previous.isVisible()) return () -> {};
 
         Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         Submenu submenu = new Submenu();
@@ -69,6 +70,8 @@ public class Submenu extends JPanel {
         root.setGlassPane(submenu);
         submenu.setVisible(true);
         closeButton.requestFocusInWindow();
+
+        return close;
     }
 
     private static class CloseIcon implements Icon {

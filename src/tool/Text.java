@@ -29,4 +29,11 @@ public class Text {
         }
         return out;
     }
+
+    public static String cash(double amount) {
+        if (amount >= 0)
+            return "$%,.2f".formatted(amount);
+        else
+            return "-$%,.2f".formatted(-amount);
+    }
 }
