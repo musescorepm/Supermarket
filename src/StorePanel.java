@@ -3,6 +3,7 @@ import java.awt.*;
 
 public class StorePanel extends JPanel {
     private final Supermarket supermarket;
+    private final Game game;
     private final JLabel day = GameUI.label("", 21);
     private final JLabel stars = new JLabel("☆☆☆☆☆") {
         @Override
@@ -29,6 +30,7 @@ public class StorePanel extends JPanel {
     public StorePanel(Art art, Supermarket supermarket, Game game) {
         super(new BorderLayout());
         this.supermarket = supermarket;
+        this.game = game;
         setBackground(GameUI.CREAM);
         add(statusBar(art), BorderLayout.NORTH);
         floor = new Shopper(art,supermarket);
@@ -61,29 +63,9 @@ public class StorePanel extends JPanel {
         cash.setText((balance < 0 ? "-$" : "$") + "%,.2f".formatted(Math.abs(balance)));
         cash.setForeground(balance < 0 ? GameUI.DEBT : GameUI.INK);
 
-        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
-
-        if (supermarket.getBalance() < -100000) {
-            JPanel glass = (JPanel) frame.getGlassPane();
-            glass.removeAll();
-            glass.setLayout(new GridBagLayout());
-            glass.setOpaque(false);
-
-            ImageIcon rawIcon = new ImageIcon("art/lose.png");
-            Image scaledImg = rawIcon.getImage().getScaledInstance(1280, 800, Image.SCALE_SMOOTH);
-            JLabel lose = new JLabel(new ImageIcon(scaledImg));
-            glass.add(lose);
-
-            glass.setVisible(true);
-            glass.requestFocusInWindow();
-            glass.revalidate();
-            glass.repaint();
-
-            JOptionPane.showMessageDialog(frame, "You lose!");
-        } else if (supermarket.getRating() == 5) {
-            JOptionPane.showMessageDialog(frame, "You Win!");
-        }
-
+        // Prevent crashing
+        if (getParent() != null)
+            game.checkEnding();
     }
 
     private JPanel statusBar(Art art) {
@@ -140,8 +122,8 @@ public class StorePanel extends JPanel {
 
     void finishOpening(int buyers, int count, double revenue, double satisfaction) {
         openingStatus.setText("Closed · %d/%d customers bought items · Sales $%,.2f · Satisfaction %.1f/100".formatted(buyers, count, revenue, satisfaction));
-        refreshStatus();
         setActionsEnabled(true);
+        refreshStatus();
     }
 
     private void setActionsEnabled(boolean enabled) {

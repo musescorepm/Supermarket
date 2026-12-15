@@ -125,26 +125,27 @@ public class Customer {
     public Message review(int day, RandomGenerator random) {
         int stars = 1 + (int) Math.round(getSatisfaction() / 25);
         List<String> comments = new ArrayList<>(feedback);
-        if (purchased > 0 && purchased == wishlist.size()) {
+        boolean complete = purchased > 0 && purchased == wishlist.size();
+        if (!complete) stars = Math.min(stars, 4);
+        if (stars == 5) {
             comments.add("Everything on my list was in stock. Nice store!");
             comments.add("I came for " + wishlist.getFirst() + " and found everything else I needed too.");
             comments.add("My whole list came to $%.2f. That's a good trip.".formatted(spending));
+        } else if (complete) {
+            comments.add("I got everything on my list, but the prices were higher than I expected.");
         } else if (purchased == 0) {
             comments.add("Worst experience! I left empty-handed. I'll have to try another store today.");
         } else {
             comments.add("I got %d of the %d items on my list. I'll need to go to another store.".formatted(
                     purchased, wishlist.size()));
         }
-        if (spending < cost - 0.005) {
+        if (stars == 5 && spending < cost - 0.005) {
             comments.add("I saved $%.2f compared with market prices!".formatted(cost - spending));
             if (spending < cost * 0.8)
                 comments.add("You’re selling these so cheaply—won’t you actually end up losing money?");
         }
-        else if (spending >= (cost + 0.005) * 1.2) {
-            comments.add("A bit expansive! I won't visit this store very often.");
-        }
-        else if (spending >= (cost + 0.005) * 1.5) {
-            comments.add("Unscrupulous merchants! Are your fruits made of gold? Never visit again!");
+        else if (stars < 5 && spending >= (cost + 0.005) * 1.2) {
+            comments.add("A bit expensive! I won't visit this store very often.");
         }
         String comment = comments.get(random.nextInt(comments.size()));
         return new Message(day, name, "Review", "Shopping experience: " + stars + "/5 stars", comment);

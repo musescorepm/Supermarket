@@ -1,5 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 
 public class GameUI {
@@ -14,12 +15,20 @@ public class GameUI {
 
     private GameUI() {}
 
+    static void animate(JPanel panel, ActionListener step) {
+        new Timer(30, step);
+    }
+
     static JPanel exterior(Art art, JPanel panel) {
+        return exterior(art.exterior, panel);
+    }
+
+    static JPanel exterior(BufferedImage image, JPanel panel) {
         for (Component child : panel.getComponents()) {
             JComponent component = (JComponent) child;
             component.setAlignmentX(Component.LEFT_ALIGNMENT);
         }
-        JPanel scene = background(art.exterior);
+        JPanel scene = background(image);
         scene.setLayout(new GridBagLayout());
         GridBagConstraints position = new GridBagConstraints();
         position.weightx = 1;

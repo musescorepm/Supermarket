@@ -19,10 +19,10 @@ public class EmployeeUI extends JPanel {
 
         setOpaque(false);
 
-        new Timer(30, e ->{
+        GameUI.animate(this, e -> {
             for (double[] employee: employees ) step(employee);
             repaint();
-        }).start();
+        });
     }
     public void step(double[] employee) {
         int d = (int) employee[2];

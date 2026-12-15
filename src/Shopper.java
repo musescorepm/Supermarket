@@ -123,7 +123,7 @@ public class Shopper extends JPanel {
             }
         });
 
-        new Timer(30, e -> {
+        GameUI.animate(this, e -> {
             if (shoppers.isEmpty()) return;
             var walkers = shoppers.values().iterator();
             while (walkers.hasNext()) {
@@ -134,7 +134,7 @@ public class Shopper extends JPanel {
                 }
             }
             repaint();
-        }).start();
+        });
     }
 
     public void addShopper(Customer customer, Runnable onExit) {

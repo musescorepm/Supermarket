@@ -12,6 +12,8 @@ import java.util.Map;
 public class Art {
     public final BufferedImage exterior = load("exterior.png");
     public final BufferedImage interior = load("interior.png");
+    public final BufferedImage win = load("win.png");
+    public final BufferedImage lose = load("lose.png");
     private final BufferedImage[][] customers = loadCustomers();
     private final BufferedImage[] items = loadItems();
 

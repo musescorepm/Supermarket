@@ -1,4 +1,4 @@
-import java.awt.KeyboardFocusManager;
+import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 
@@ -56,7 +56,7 @@ public class Cheats {
     }
 
     public void cheatMoney() {                        // ADDS $1000 TO YOUR BALANCE
-        supermarket.addCash(10000);
+        supermarket.addCash(100000);
     }
 
     public void check() {
@@ -64,7 +64,7 @@ public class Cheats {
         typed = typed.toUpperCase();
         if (typed.endsWith("MONEY")) {
             cheatMoney();
-            msg = "Added $10000 to balance";
+            msg = "Added $100000 to balance";
             typed = "";
         }
         if (typed.endsWith("SHELF")) {

@@ -4,6 +4,12 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 
 public class Submenu extends JPanel {
+    private Runnable close;
+
+    void close() {
+        close.run();
+    }
+
     private Submenu() {
         super(new GridBagLayout());
         setOpaque(false);
@@ -39,6 +45,7 @@ public class Submenu extends JPanel {
                 focus.requestFocusInWindow();
         };
 
+        submenu.close = close;
         JPanel panel = new JPanel(new BorderLayout(0, 16));
         panel.setPreferredSize(new Dimension(width, height));
         panel.setBackground(GameUI.CREAM);
