@@ -92,15 +92,19 @@ public class Customer {
         var wishes = remainingWishes.iterator();
         while (wishes.hasNext()) {
             Item.Type wish = wishes.next();
-            int location = store.findShelf(wish);
-            if (location >= 0 && location != shelf) continue;
+            boolean available = store.hasOnShelf(wish);
+            if (available) {
+                if (shelf < 0) continue;
+                Item item = store.getItem(shelf);
+                if (item.isEmpty() || item.getType() != wish) continue;
+            }
             wishes.remove();
             if (skipped.contains(wish)) continue;
             double price = store.getSellPrice(wish);
             double limit = priceLimits.get(wish);
             double ratio = price / wish.getMarketPrice();
             double total = spending + price;
-            if (!store.hasOnShelf(wish)) {
+            if (!available) {
                 skipped.add(wish);
                 feedback.add("Severe shortage of stock! I looked for " + wish + ", but the shelf was empty.");
                 feedback.add("Please restock " + wish + " before my next visit.");
@@ -113,7 +117,7 @@ public class Customer {
                 skipped.add(wish);
                 feedback.add("Items are too expensive! I had to leave " + wish + " behind to stay within my budget.");
             } else {
-                store.takeOne(wish);
+                store.takeFromShelf(shelf, 1);
                 spending = total;
                 cost += wish.getMarketPrice();
                 purchased++;
