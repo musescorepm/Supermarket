@@ -22,7 +22,7 @@ public class Game {
         screens.add(new StoryPanel(art, supermarket, this::enterStore), "story");
         screens.add(store, "store");
         screens.add(new EndingPanel(art.win, "You won!",
-                "Through a lot effort, you have finally made your supermarket into a larger and stronger business. The debt is gone, and you've reached $%,.0f.".formatted(WIN_MONEY),
+                "Through unremitting efforts, you have finally made your supermarket into a larger and stronger business. The debt is gone, and you've reached $%,.0f.".formatted(WIN_MONEY),
                 "Outside, your customers have hung bunting across the shop. Someone asks if you'll still open tomorrow.",
                 "Continue playing", this::enterStore, this::close), "win");
         screens.add(new EndingPanel(art.lose, "Bankrupt",
