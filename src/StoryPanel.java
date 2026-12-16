@@ -13,7 +13,7 @@ public class StoryPanel extends JPanel {
                 "Your father left you nothing, except...",
                 "...for a debt of $%,.2f!".formatted(-supermarket.getBalance()),
                 "Your goal is to pay off this debt, and earn $%,.2f.".formatted(Game.WIN_MONEY),
-                "However, you will bankrupt if your balance reaches -$%,.2f!".formatted(-Game.LOSE_MONEY),
+                "However, you will go bankrupt if your balance reaches -$%,.2f!".formatted(-Game.LOSE_MONEY),
                 "Stock your shelves, set fair prices and make your store popular.",
                 "Good Luck!"
         };
