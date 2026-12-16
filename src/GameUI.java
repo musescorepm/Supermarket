@@ -76,6 +76,7 @@ public class GameUI {
     }
 
     static JButton button(String title, Icon icon, boolean primary, Runnable action) {
+        Music click = new Music("Click.wav");
         JButton button = new JButton(title, icon) {
             @Override protected void paintComponent(Graphics g) {
                 Color fill = primary || isSelected() ? GREEN : Color.WHITE;
@@ -95,7 +96,10 @@ public class GameUI {
         button.setForeground(INK);
         button.setFont(font(18));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.addActionListener(_ -> action.run());
+        button.addActionListener(_ -> {
+            click.start();
+            action.run();
+        });
         // Hand cursor when enabled
         button.addPropertyChangeListener("enabled", e -> {
             button.setCursor(Cursor.getPredefinedCursor(

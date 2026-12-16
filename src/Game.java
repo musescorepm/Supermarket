@@ -6,6 +6,7 @@ public class Game {
     public static final double WIN_MONEY = 200000;
 
     private static final Art art = new Art();
+    private static final Music bgm = new Music("Overworld_Day.wav");
     private final Supermarket supermarket = new Supermarket();
     private final InventoryUI inventory = new InventoryUI(supermarket, art);
     private final MessagesUI messages = new MessagesUI(supermarket.getAnnouncements());
@@ -50,6 +51,7 @@ public class Game {
 
     private void startGame(String name) {
         supermarket.setName(name);
+        bgm.loop();
         supermarket.getAnnouncements().addMessage(new Message(supermarket.getDay(), "Tim", "Message", "Welcome",
                 "Welcome to Supermarket simulator, where you try to pay off your 50 000 dollar debt, and become rich."));
         stages.show(screens, "story");
