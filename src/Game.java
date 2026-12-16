@@ -75,6 +75,15 @@ public class Game {
         if (root != null && root.getGlassPane() instanceof Submenu menu)
             menu.close();
 
+        bgm.stop();
+        if (lost) {
+            Music sound = new Music("Lose.wav");
+            sound.start();
+        } else {
+            Music sound = new Music("Win.wav");
+            sound.start();
+        }
+        
         stages.show(screens, lost ? "lose" : "win");
     }
 
