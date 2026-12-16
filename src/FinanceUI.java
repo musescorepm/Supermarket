@@ -327,5 +327,6 @@ public class FinanceUI extends JPanel {
 
     public void open(Component parent, Art art) {
         Submenu.open(parent, "Finance", art.hiring, this); // Replace art.hiring with your finance icon
+        showBalanceSheet();
     }
 }
